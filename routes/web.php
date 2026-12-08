@@ -25,6 +25,7 @@ use App\Http\Controllers\Frontend\ShopController;
 use App\Http\Controllers\Frontend\WishlistController;
 use App\Http\Controllers\Frontend\BlogController;
 use App\Http\Controllers\Frontend\PageController;
+use App\Http\Controllers\MetaFeedController;
 use App\Http\Controllers\Frontend\ReviewController as FrontendReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +35,13 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+Route::get('/feeds/meta-products.xml', [
+    MetaFeedController::class,
+    'index'
+]);
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
 
 // Auth
 Route::middleware('guest')->group(function () {
@@ -80,9 +87,14 @@ Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function
     Route::get('/', [CheckoutController::class, 'index'])->name('index');
     Route::post('/', [CheckoutController::class, 'process'])->name('process');
     Route::post('/razorpay/callback', [CheckoutController::class, 'razorpayCallback'])->name('razorpay.callback');
+    Route::post('/razorpay/failed', [CheckoutController::class, 'razorpayFailed'])->name('razorpay.failed');
+    Route::get('/retry/{orderNumber}', [CheckoutController::class, 'retry'])->name('retry');
     Route::get('/success/{orderNumber}', [CheckoutController::class, 'success'])->name('success');
     Route::get('/failure', [CheckoutController::class, 'failure'])->name('failure');
 });
+
+// Razorpay webhook (server-to-server, no login/CSRF; verified by signature)
+Route::post('/razorpay/webhook', [\App\Http\Controllers\Frontend\RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
 
 // Customer Dashboard
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
@@ -118,7 +130,9 @@ Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::post('/newsletter/subscribe', [PageController::class, 'newsletter'])->name('newsletter.subscribe');
 
 
-
+Route::get('/test-session', function () {
+    return session()->getId();
+});
 
 
 // Sitemap
@@ -155,6 +169,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Products
         Route::resource('products', ProductController::class);
         Route::delete('products/images/{image}', [ProductController::class, 'deleteImage'])->name('products.images.destroy');
+        Route::delete('products/variants/{variant}', [ProductController::class, 'deleteVariant'])->name('products.variants.destroy');
         Route::get('categories/{category}/subcategories', [ProductController::class, 'getSubcategories'])->name('categories.subcategories');
 
         // Orders
@@ -197,6 +212,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('settings/smtp', [SettingsController::class, 'updateSmtp'])->name('settings.smtp.update');
         Route::get('settings/seo', [SettingsController::class, 'seo'])->name('settings.seo');
         Route::post('settings/seo', [SettingsController::class, 'updateSeo'])->name('settings.seo.update');
+        Route::get('settings/offer-bar', [SettingsController::class, 'offerBar'])->name('settings.offer-bar');
+        Route::post('settings/offer-bar', [SettingsController::class, 'updateOfferBar'])->name('settings.offer-bar.update');
 
 
             Route::resource('pages', AdminPageController::class)->except(['show']);
@@ -208,4 +225,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 
     });
+});
+
+// Redirect URLs with double slashes (e.g. /shop//rings) to the clean URL, otherwise 404
+Route::fallback(function () {
+    $path  = request()->getPathInfo();
+    $clean = preg_replace('#/{2,}#', '/', $path);
+    if ($clean !== $path) {
+        return redirect($clean, 301);
+    }
+    abort(404);
 });

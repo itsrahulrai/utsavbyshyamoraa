@@ -1,4 +1,6 @@
 @extends('layouts.app')
+@section('full_title', 'About Us | ' . setting('site_name', config('app.name')))
+@section('meta_description', 'Learn about ' . setting('site_name', config('app.name')) . ': our story, our craftsmanship and our promise of quality. ' . setting('site_tagline', ''))
 
 @section('content')
     {{-- =========================

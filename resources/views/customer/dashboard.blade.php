@@ -9,8 +9,8 @@
             <div class="p-4 bg-white rounded-4 border">
                 <div class="text-center mb-4">
                     <img src="{{ auth()->user()->avatar_url }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--kkt-light);">
-                    <div class="fw-700 mt-2">{{ auth()->user()->name }}</div>
-                    <div style="font-size:.8rem;color:#6c757d;">{{ auth()->user()->email }}</div>
+                    <div class="fw-700 mt-2">{{ auth()->user()->name ?: 'Welcome' }}</div>
+                    <div style="font-size:.8rem;color:#6c757d;">{{ auth()->user()->email ?: auth()->user()->phone }}</div>
                 </div>
                 <nav class="d-flex flex-column gap-1">
                     @foreach([

@@ -13,8 +13,8 @@ class SubcategoryController extends Controller
 
     public function index()
     {
-        $subcategories = Subcategory::with('category')->latest()->paginate(10);
-        $categories    = Category::active()->get();
+        $subcategories = Subcategory::with('category')->orderBy('sort_order')->latest()->paginate(10);
+        $categories    = Category::active()->orderBy('sort_order')->get();
         return view('admin.categories.subcategories', compact('subcategories', 'categories'));
     }
 
@@ -29,6 +29,7 @@ class SubcategoryController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['slug' => $request->filled('slug') ? \Illuminate\Support\Str::slug($request->input('slug')) : null]);
         $data = $request->validate([
             'name'        => 'required|string|max:100',
             'category_id' => 'required|exists:categories,id',
@@ -63,6 +64,7 @@ class SubcategoryController extends Controller
 
     public function update(Request $request, Subcategory $subcategory)
     {
+        $request->merge(['slug' => $request->filled('slug') ? \Illuminate\Support\Str::slug($request->input('slug')) : null]);
         $data = $request->validate([
             'name'        => 'required|string|max:100',
             'category_id' => 'required|exists:categories,id',

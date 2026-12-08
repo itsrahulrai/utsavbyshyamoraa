@@ -1,6 +1,8 @@
 @extends('layouts.app')
-@section('title', $product->meta_title ?? $product->name)
-@section('meta_description', $product->meta_description ?? $product->short_description)
+@section('full_title', $product->meta_title ?: $product->name . ' | ' . setting('site_name', config('app.name')))
+@section('meta_description', $product->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $product->short_description)), 155, ''))
+@section('meta_keywords', $product->meta_keywords)
+@section('og_description', $product->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $product->short_description)), 155, ''))
 @section('og_title', $product->name)
 @section('og_image', $product->thumbnail_url)
 
@@ -85,19 +87,60 @@
 
                 {{-- Variants --}}
                 @if($product->variants->count())
-                <div class="mb-4">
-                    @php $colors = $product->variants->whereNotNull('color')->unique('color'); @endphp
-                    @php $sizes  = $product->variants->whereNotNull('size')->unique('size'); @endphp
+                <div class="mb-4 p-3" style="background:#faf9f6;border:1px solid #eee;border-radius:14px;">
+                    @php $colors   = $product->variants->whereNotNull('color')->unique('color'); @endphp
+                    @php $sizes    = $product->variants->whereNotNull('size')->unique('size'); @endphp
+                    @php $metals   = $product->variants->whereNotNull('metal')->unique('metal'); @endphp
+                    @php $purities = $product->variants->whereNotNull('purity')->unique('purity'); @endphp
+
+                    @if($metals->count())
+                    <div class="mb-3 pb-3" style="border-bottom:1px solid #eee;">
+                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
+                            Metal &nbsp;<span id="selected-metal" style="color:#2E6F40;">{{ $metals->first()->metal }}</span>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap" id="metal-buttons">
+                            @foreach($metals as $variant)
+                            <button type="button" class="variant-metal-btn {{ $loop->first ? 'active' : '' }}"
+                                    data-metal="{{ $variant->metal }}"
+                                    style="min-width:76px;padding:8px 18px;border-radius:24px;border:1.5px solid {{ $loop->first ? '#2E6F40' : '#ddd' }};background:{{ $loop->first ? '#2E6F40' : '#fff' }};color:{{ $loop->first ? '#fff' : '#444' }};font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;">
+                                {{ $variant->metal }}
+                            </button>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    @if($purities->count())
+                    <div class="mb-3 pb-3" style="border-bottom:1px solid #eee;">
+                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
+                            Purity &nbsp;<span id="selected-purity" style="color:#2E6F40;">{{ $purities->first()->purity }}</span>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap" id="purity-buttons">
+                            @foreach($purities as $variant)
+                            <button type="button" class="variant-purity-btn {{ $loop->first ? 'active' : '' }}"
+                                    data-purity="{{ $variant->purity }}"
+                                    style="min-width:64px;padding:8px 18px;border-radius:24px;border:1.5px solid {{ $loop->first ? '#2E6F40' : '#ddd' }};background:{{ $loop->first ? '#2E6F40' : '#fff' }};color:{{ $loop->first ? '#fff' : '#444' }};font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;">
+                                {{ $variant->purity }}
+                            </button>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
 
                     @if($colors->count())
-                    <div class="mb-3">
-                        <div style="font-size:.88rem;font-weight:600;margin-bottom:8px;">Color: <span id="selected-color">{{ $colors->first()->color }}</span></div>
-                        <div class="d-flex gap-2 flex-wrap">
+                    <div class="mb-3 pb-3" style="border-bottom:1px solid #eee;">
+                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
+                            Color &nbsp;<span id="selected-color" style="color:#2E6F40;">{{ $colors->first()->color }}</span>
+                        </div>
+                        <div class="d-flex gap-3 flex-wrap">
                             @foreach($colors as $variant)
                             <button type="button" class="variant-color-btn {{ $loop->first ? 'active' : '' }}"
                                     data-color="{{ $variant->color }}"
                                     title="{{ $variant->color }}"
-                                    style="width:32px;height:32px;border-radius:50%;background:{{ $variant->color_hex ?? '#ccc' }};border:{{ $loop->first ? '3px solid #2E6F40' : '2px solid #ccc' }};cursor:pointer;transition:border .2s;">
+                                    style="position:relative;width:36px;height:36px;border-radius:50%;background:{{ $variant->color_hex ?? '#ccc' }};border:2px solid #fff;box-shadow:0 0 0 {{ $loop->first ? '2px #2E6F40' : '1.5px #ddd' }};cursor:pointer;transition:box-shadow .18s;display:flex;align-items:center;justify-content:center;">
+                                @if($loop->first)
+                                <i class="bi bi-check-lg" style="color:#fff;font-size:.9rem;text-shadow:0 0 2px rgba(0,0,0,.4);"></i>
+                                @endif
                             </button>
                             @endforeach
                         </div>
@@ -105,13 +148,15 @@
                     @endif
 
                     @if($sizes->count())
-                    <div class="mb-3">
-                        <div style="font-size:.88rem;font-weight:600;margin-bottom:8px;">Size: <span id="selected-size">—</span></div>
+                    <div>
+                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
+                            Size &nbsp;<span id="selected-size" style="color:#2E6F40;">—</span>
+                        </div>
                         <div class="d-flex gap-2 flex-wrap" id="size-buttons">
                             @foreach($sizes as $variant)
                             <button type="button" class="variant-size-btn"
                                     data-size="{{ $variant->size }}"
-                                    style="padding:6px 16px;border-radius:8px;border:2px solid #e9ecef;background:#fff;font-size:.84rem;font-weight:600;cursor:pointer;transition:all .2s;">
+                                    style="min-width:44px;padding:8px 14px;border-radius:24px;border:1.5px solid #ddd;background:#fff;color:#444;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;">
                                 {{ $variant->size }}
                             </button>
                             @endforeach
@@ -131,10 +176,10 @@
                     </div>
 
                     @if($product->isInStock())
-                    <button class="btn btn-primary px-4 py-2 btn-add-to-cart"
+                    <button id="main-add-to-cart" class="btn btn-primary px-4 py-2 btn-add-to-cart"
                             data-product-id="{{ $product->id }}"
-                            style="border-radius:10px;font-weight:700;font-size:1rem;">
-                        <i class="bi bi-bag-plus me-2"></i>Add to Cart
+                            style="border-radius:14px;font-weight:700;font-size:1rem;background:linear-gradient(135deg,#573701,#a87110);border:none;box-shadow:0 8px 18px rgba(87,55,1,.25);">
+                        <i class="bi bi-bag me-2"></i>Add to Cart
                     </button>
                     @else
                     <button class="btn btn-secondary px-4 py-2 flex-grow-1" disabled style="border-radius:10px;">
@@ -309,6 +354,12 @@
 
 @endsection
 
+{{-- Meta ViewContent (GTM dataLayer: view_item) --}}
+@push('scripts')
+    @inject('tracking', 'App\Services\TrackingService')
+    @include('partials.tracking.datalayer-push', ['payload' => $tracking->viewItem($product)])
+@endpush
+
 @push('scripts')
 <script>
 const variants = @json($product->variants);
@@ -329,8 +380,12 @@ function changeQty(delta) {
 // Color selection
 document.querySelectorAll('.variant-color-btn').forEach(btn => {
     btn.addEventListener('click', function() {
-        document.querySelectorAll('.variant-color-btn').forEach(b => b.style.border = '2px solid #ccc');
-        this.style.border = '3px solid #2E6F40';
+        document.querySelectorAll('.variant-color-btn').forEach(b => {
+            b.style.boxShadow = '0 0 0 1.5px #ddd';
+            b.innerHTML = '';
+        });
+        this.style.boxShadow = '0 0 0 2px #2E6F40';
+        this.innerHTML = '<i class="bi bi-check-lg" style="color:#fff;font-size:.9rem;text-shadow:0 0 2px rgba(0,0,0,.4);"></i>';
         document.getElementById('selected-color').textContent = this.dataset.color;
         updateVariantPrice();
     });
@@ -348,15 +403,55 @@ document.querySelectorAll('.variant-size-btn').forEach(btn => {
     });
 });
 
+// Metal selection
+document.querySelectorAll('.variant-metal-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.variant-metal-btn').forEach(b => {
+            b.style.borderColor = '#e9ecef'; b.style.background = '#fff'; b.style.color = '#333';
+        });
+        this.style.borderColor = '#2E6F40'; this.style.background = '#2E6F40'; this.style.color = '#fff';
+        document.getElementById('selected-metal').textContent = this.dataset.metal;
+        updateVariantPrice();
+    });
+});
+
+// Purity selection
+document.querySelectorAll('.variant-purity-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.variant-purity-btn').forEach(b => {
+            b.style.borderColor = '#e9ecef'; b.style.background = '#fff'; b.style.color = '#333';
+        });
+        this.style.borderColor = '#2E6F40'; this.style.background = '#2E6F40'; this.style.color = '#fff';
+        document.getElementById('selected-purity').textContent = this.dataset.purity;
+        updateVariantPrice();
+    });
+});
+
 function updateVariantPrice() {
-    const color = document.getElementById('selected-color')?.textContent;
-    const size  = document.getElementById('selected-size')?.textContent;
-    const variant = variants.find(v => (!color || v.color === color) && (!size || v.size === size));
+    const color  = document.getElementById('selected-color')?.textContent;
+    const size   = document.getElementById('selected-size')?.textContent;
+    const metal  = document.getElementById('selected-metal')?.textContent;
+    const purity = document.getElementById('selected-purity')?.textContent;
+
+    const variant = variants.find(v =>
+        (!color  || v.color === color) &&
+        (!size   || v.size === size) &&
+        (!metal  || v.metal === metal) &&
+        (!purity || v.purity === purity)
+    );
+
     if (variant) {
         selectedVariantId = variant.id;
         const price = variant.sale_price || variant.price || {{ $product->effective_price }};
         document.getElementById('display-price').textContent = '₹' + parseFloat(price).toFixed(2);
-        document.getElementById('main-add-to-cart').dataset.variantId = variant.id;
+        const addBtn = document.getElementById('main-add-to-cart');
+        if (addBtn) addBtn.dataset.variantId = variant.id;
+
+        // Swap the main image if this variant has its own photo
+        if (variant.image_url) {
+            const mainImg = document.getElementById('main-image');
+            if (mainImg) mainImg.src = variant.image_url;
+        }
     }
 }
 
@@ -370,7 +465,10 @@ document.getElementById('main-add-to-cart')?.addEventListener('click', function(
         .done(res => {
             if (res.success) {
                 $('#cart-count').text(res.count);
+                $('#mobile-cart-count').text(res.count);
+                $('#desktop-cart-count').text(res.count);
                 showToast(res.message, 'success');
+                if (window.pushTracking) { window.pushTracking(res.tracking); }   // Meta AddToCart via GTM
             }
         });
 });

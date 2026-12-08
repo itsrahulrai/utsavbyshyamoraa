@@ -612,7 +612,7 @@ footer .logo {
 @media (max-width:576px) {
 
     .btn-add-to-cart {
-        width: 42px !important;
+        width: 200px !important;
         height: 42px !important;
         min-height: 42px !important;
         padding: 0 !important;
@@ -635,7 +635,7 @@ footer .logo {
 @media (max-width:380px) {
 
     .btn-add-to-cart {
-        width: 38px !important;
+        width: 200px !important;
         height: 38px !important;
         min-height: 38px !important;
         border-radius: 10px !important;
@@ -3485,5 +3485,12 @@ ABOUT PAGE
 }
 /* contactus */
 
+@media (max-width: 575px) {
+    .btn-add-cart {
+        width: 36px;
+        height: 36px;
+        border-radius: 14px;
+    }
+}
 
 /* user dashboard */

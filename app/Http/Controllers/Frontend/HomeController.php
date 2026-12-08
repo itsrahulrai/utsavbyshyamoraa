@@ -13,8 +13,13 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $banners = Banner::active()->get();
-        $featuredCategories = Category::active()->featured()->with('subcategories')->take(8)->get();
+        $banners = Banner::active()
+            ->where(function ($q) {
+                $q->where('position', 'hero')->orWhereNull('position');
+            })
+            ->get();
+        $middleBanners = Banner::active()->where('position', 'middle')->get();
+        $featuredCategories = Category::active()->with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
         $featuredProducts = Product::active()->featured()->with(['images', 'category'])->take(8)->get();
         $trendingProducts = Product::active()->trending()->with(['images', 'category'])->take(8)->get();
         $newArrivals      = Product::active()->newArrivals()->with(['images', 'category'])->take(8)->get();
@@ -29,7 +34,7 @@ class HomeController extends Controller
 
 
         return view('frontend.home.index', compact(
-            'banners', 'featuredCategories', 'featuredProducts',
+            'banners', 'middleBanners', 'featuredCategories', 'featuredProducts',
             'trendingProducts', 'newArrivals', 'bestSellers',
             'saleProducts', 'testimonials', 'latestBlogs'
         ));

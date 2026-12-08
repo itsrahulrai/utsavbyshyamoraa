@@ -213,4 +213,14 @@
 
     </section>
 
+{{-- Meta Purchase (GTM dataLayer: purchase) – server-claimed once per order + browser guard --}}
+@push('scripts')
+    @include('partials.tracking.datalayer-push', [
+        'payload'     => $purchaseTracking ?? null,
+        'onceKey'     => isset($purchaseTracking['event_id']) ? $purchaseTracking['event_id'] : null,
+        'onceStorage' => 'local',
+        'clearPrefix' => 'ic_',
+    ])
+@endpush
+
 @endsection

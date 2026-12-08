@@ -73,9 +73,14 @@ class CustomerDashboardController extends Controller
     public function updateProfile(Request $request)
     {
         $user = Auth::user();
+        $request->merge([
+            'phone' => trim((string) $request->input('phone')),
+        ]);
+
         $data = $request->validate([
-            'name'   => 'required|string|max:100',
-            'phone'  => 'nullable|string|max:15|unique:users,phone,' . $user->id,
+            'name'   => 'nullable|string|max:100',
+            'email'  => 'nullable|email|max:255|unique:users,email,' . $user->id,
+            'phone'  => 'required|string|min:10|max:15|unique:users,phone,' . $user->id,
             'dob'    => 'nullable|date',
             'gender' => 'nullable|in:male,female,other',
             'avatar' => 'nullable|image|max:1024',

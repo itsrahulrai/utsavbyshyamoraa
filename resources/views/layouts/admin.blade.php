@@ -135,6 +135,11 @@
             <i class="bi bi-file-earmark-text"></i> Pages
         </a>
 
+        <a href="{{ route('admin.settings.offer-bar') }}"
+           class="nav-link ms-3 {{ request()->routeIs('admin.settings.offer-bar*') ? 'active' : '' }}">
+            <i class="bi bi-megaphone"></i> Offer Bar
+        </a>
+
     </div>
 </div>
 

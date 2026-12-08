@@ -1,71 +1,59 @@
 <div class="col-xl-3 col-lg-4 col-md-4 col-6">
-    <div class="product-card">
+    <div class="product-card utsav-jewel-card">
         <div class="card-img-wrapper">
-            <a href="{{ route('product.show', $product->slug) }}">
+            <a href="{{ route('product.show', $product->slug) }}" class="d-block w-100 h-100">
                 <img src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy"
                     onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
             </a>
 
-            {{-- Badges --}}
-            <div class="card-badges">
-                @if ($product->is_new_arrival)
-                    <span class="badge-pill badge-new">New</span>
-                @endif
-                @if ($product->discount_percent > 0)
-                    <span class="badge-pill badge-discount">-{{ $product->discount_percent }}%</span>
-                @endif
-                @if ($product->stock === 0 && $product->manage_stock)
-                    <span class="badge-pill badge-out">Out of Stock</span>
-                @endif
-            </div>
-
-            {{-- Action overlay --}}
-            <div class="overlay-actions">
+            {{-- Top-Right Wishlist & Quick View --}}
+            <div class="utsav-card-actions">
                 @php $wished = auth()->check() && auth()->user()->wishlists()->where('product_id', $product->id)->exists(); @endphp
-                <button class="overlay-btn btn-wishlist {{ $wished ? 'wishlisted' : '' }}"
-                    data-product-id="{{ $product->id }}" title="Wishlist">
+                <button class="utsav-wish-btn btn-wishlist {{ $wished ? 'wishlisted' : '' }}"
+                    data-product-id="{{ $product->id }}" title="Wishlist" aria-label="Wishlist">
                     <i class="bi bi-heart{{ $wished ? '-fill' : '' }}"></i>
                 </button>
-                <a href="{{ route('product.show', $product->slug) }}" class="overlay-btn" title="Quick View">
+                <a href="{{ route('product.show', $product->slug) }}" class="utsav-qv-btn" title="Quick View" aria-label="Quick View">
                     <i class="bi bi-eye"></i>
                 </a>
             </div>
         </div>
 
-        <div class="card-body">
-            <div class="product-category">{{ $product->category->name ?? '' }}</div>
+        <div class="card-body utsav-jewel-body">
+            <div class="product-category utsav-jewel-cat">{{ $product->category->name ?? 'Jewellery' }}</div>
 
             <a href="{{ route('product.show', $product->slug) }}" class="text-decoration-none">
-                <div class="product-title">{{ $product->name }}</div>
+                <div class="product-title utsav-jewel-title">{{ $product->name }}</div>
             </a>
 
             @if ($product->reviews->count() > 0)
-                <div class="product-rating">
-                    <div class="stars">
-                        @for ($i = 1; $i <= 5; $i++)
-                            <i
-                                class="bi bi-star{{ $i <= round($product->avg_rating) ? '-fill' : ($i - $product->avg_rating < 1 ? '-half' : '') }}"></i>
-                        @endfor
-                    </div>
-                    <span class="rating-count">({{ $product->reviews->count() }})</span>
+                <div class="utsav-rating-inline">
+                    <i class="bi bi-star-fill"></i>
+                    <span class="utsav-rating-val">{{ number_format($product->avg_rating, 1) }}</span>
+                    <span class="utsav-rating-cnt">({{ $product->reviews->count() }} {{ Str::plural('review', $product->reviews->count()) }})</span>
                 </div>
             @endif
 
-            <div class="card-footer-row">
-                <div class="price-block">
-                    <span class="price-current">₹{{ number_format($product->effective_price, 2) }}</span>
-                    @if ($product->sale_price && $product->sale_price < $product->price)
-                        <span class="price-original">₹{{ number_format($product->price, 2) }}</span>
-                    @endif
-                </div>
+            <div class="utsav-price-row">
+                <span class="price-current">₹{{ number_format($product->effective_price, 2) }}</span>
+                @if ($product->sale_price && $product->sale_price < $product->price)
+                    <span class="price-original">₹{{ number_format($product->price, 2) }}</span>
+                @endif
+            </div>
 
+            <div class="mt-auto pt-2">
                 @if ($product->isInStock())
-                    <button class="btn-add-cart btn-add-to-cart" data-product-id="{{ $product->id }}"
-                        title="Add to Cart">
-                        <i class="bi bi-cart-plus"></i>
+                    @php
+                        $inCartQty = (int) optional(app(\App\Services\CartService::class)->getItems()->firstWhere('product_id', $product->id))->quantity;
+                    @endphp
+                    <button class="utsav-bag-cta btn-add-to-cart" data-product-id="{{ $product->id }}"
+                        title="Add to Bag" aria-label="Add to Bag">
+                        <i class="bi bi-bag"></i>
+                        <span>Add to Bag</span>
+                        <span class="utsav-bag-count {{ $inCartQty > 0 ? '' : 'd-none' }}" data-product-badge="{{ $product->id }}">{{ $inCartQty }}</span>
                     </button>
                 @else
-                    <span class="sold-out-text">Sold Out</span>
+                    <button class="utsav-bag-cta is-soldout" disabled>Sold Out</button>
                 @endif
             </div>
         </div>
@@ -351,11 +339,12 @@
         font-weight: 600;
     }
 
-    /* ===== ADD TO CART BUTTON ===== */
+    /* ===== ADD TO CART BUTTON (W2 - Bag Style with Badge) ===== */
     .btn-add-cart {
+        position: relative;
         width: 42px;
         height: 42px;
-        border-radius: 18px;
+        border-radius: 14px;
         border: none;
         background: linear-gradient(135deg, #573701, var(--kkt-green-dark));
         color: #fff;
@@ -363,8 +352,26 @@
         align-items: center;
         justify-content: center;
         font-size: 1.05rem;
-        box-shadow: 0 6px 14px rgba(14, 107, 79, .32);
+        box-shadow: 0 6px 14px rgba(87, 55, 1, .26);
         transition: transform .3s cubic-bezier(.25, .8, .25, 1), box-shadow .3s ease, background .3s ease;
+    }
+
+    .cart-bag-badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #a87110;
+        color: #fff;
+        border: 2px solid #fff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 15px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(87, 55, 1, .28);
     }
 
     .btn-add-cart:hover {
@@ -392,8 +399,8 @@
         }
 
         .btn-add-cart {
-            width: 36px;
-            height: 36px;
+            width: 36px !important;
+            height: 36px !important;
             border-radius: 14px;
         }
 

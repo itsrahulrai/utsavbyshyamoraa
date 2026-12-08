@@ -47,6 +47,11 @@
                         <input type="tel" name="shipping_phone" class="form-control @error('shipping_phone') is-invalid @enderror" value="{{ old('shipping_phone', Auth::user()->phone) }}" required>
                     </div>
                     <div class="col-12">
+                        <label class="form-label fw-600" style="font-size:.85rem;">Email Address</label>
+                        <input type="email" name="shipping_email" class="form-control @error('shipping_email') is-invalid @enderror" value="{{ old('shipping_email', Auth::user()->email) }}" placeholder="Enter email address">
+                        @error('shipping_email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-12">
                         <label class="form-label fw-600" style="font-size:.85rem;">Address Line 1 *</label>
                         <input type="text" name="shipping_address_line1" id="addr_line1" class="form-control" value="{{ old('shipping_address_line1') }}" required>
                     </div>
@@ -137,6 +142,15 @@
 </div>
 </section>
 
+{{-- Meta InitiateCheckout (GTM dataLayer: begin_checkout) – once per cart state per browser tab --}}
+@push('scripts')
+    @include('partials.tracking.datalayer-push', [
+        'payload'     => $checkoutTracking ?? null,
+        'onceKey'     => $checkoutTrackingKey ?? null,
+        'onceStorage' => 'session',
+    ])
+@endpush
+
 @push('scripts')
 <script>
 function fillAddress(addr, el) {
@@ -148,6 +162,33 @@ function fillAddress(addr, el) {
     document.getElementById('addr_state').value  = addr.state || '';
     document.getElementById('addr_pincode').value= addr.pincode || '';
 }
+</script>
+@endpush
+
+{{-- Stop double click on "Place Order" (double click = 2 orders + stock deducted twice) --}}
+@push('scripts')
+<script>
+(function () {
+    var form = document.getElementById('checkout-form');
+    if (!form) return;
+    form.addEventListener('submit', function () {
+        var btn = form.querySelector('button[type="submit"]');
+        if (form.dataset.submitting === '1') { return false; }
+        form.dataset.submitting = '1';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Please wait...';
+        }
+    });
+    // back button from payment page -> make the button usable again
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+            form.dataset.submitting = '0';
+            var btn = form.querySelector('button[type="submit"]');
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-lock me-2"></i>Place Order'; }
+        }
+    });
+})();
 </script>
 @endpush
 @endsection

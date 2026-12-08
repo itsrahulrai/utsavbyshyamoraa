@@ -10,7 +10,7 @@ class BlogController extends Controller
     {
         $query = Blog::with(['blogCategory','admin'])->published()->latest('published_at');
         if ($request->filled('category')) {
-            $query->whereHas('category', fn($q) => $q->where('slug', $request->category));
+            $query->whereHas('blogCategory', fn($q) => $q->where('slug', $request->category));
         }
         $blogs      = $query->paginate(9)->withQueryString();
         $categories = BlogCategory::withCount(['blogs' => fn($q) => $q->published()])->get();

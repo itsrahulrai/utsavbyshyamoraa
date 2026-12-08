@@ -1,5 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Blog')
+@section('full_title', 'Blog | ' . setting('site_name', config('app.name')))
+@section('meta_description', 'Read the latest articles, guides and tips from ' . setting('site_name', config('app.name')) . '.')
 @section('content')
 <div class="breadcrumb-kkt"><div class="container"><nav><ol class="breadcrumb mb-0" style="font-size:.84rem;"><li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li><li class="breadcrumb-item active">Blog</li></ol></nav></div></div>
 <section class="py-5">

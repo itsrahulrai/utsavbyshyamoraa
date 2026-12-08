@@ -18,11 +18,15 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-600" style="font-size:.85rem;">Full Name</label>
-                            <input type="text" name="name" class="form-control" value="{{ old('name', $user->name) }}" required>
+                            <input type="text" name="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="Enter full name">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-600" style="font-size:.85rem;">Phone</label>
-                            <input type="tel" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}">
+                            <label class="form-label fw-600" style="font-size:.85rem;">Email Address</label>
+                            <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Enter email address">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-600" style="font-size:.85rem;">Date of Birth</label>

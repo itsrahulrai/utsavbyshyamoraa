@@ -3,19 +3,47 @@
 
 @section('content')
 
+    <style>
+        @media (max-width: 767.98px) {
+            .hero-carousel-wrap {
+                padding: 10px 12px 0;
+            }
+            .hero-carousel-wrap .carousel-inner {
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: 0 10px 26px rgba(87, 55, 1, 0.10);
+            }
+            .hero-banner-mobile-img {
+                width: 100%;
+                aspect-ratio: 4 / 3;
+                object-fit: cover;
+                border-radius: 16px;
+            }
+            .hero-carousel-wrap .carousel-indicators {
+                position: static;
+                margin: 12px 0 4px;
+                gap: 6px;
+            }
+            .hero-carousel-wrap .carousel-indicators [data-bs-target] {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: #cbb89d;
+                border: 0;
+                opacity: 1;
+                transition: transform 0.2s ease, background-color 0.2s ease;
+            }
+            .hero-carousel-wrap .carousel-indicators .active {
+                background-color: #573701;
+                transform: scale(1.25);
+            }
+        }
+    </style>
+
     {{-- Hero Slider --}}
     @if ($banners->count())
 
-        <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
-
-            {{-- Indicators --}}
-            <div class="carousel-indicators">
-                @foreach ($banners as $i => $banner)
-                    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ $i }}"
-                        class="{{ $i === 0 ? 'active' : '' }}">
-                    </button>
-                @endforeach
-            </div>
+        <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel-wrap" data-bs-ride="carousel" data-bs-interval="5000">
 
             {{-- Slides --}}
             <div class="carousel-inner">
@@ -24,7 +52,9 @@
                     <div class="carousel-item {{ $i === 0 ? 'active' : '' }}">
 
                         @if ($banner->link)
-                            <a href="{{ $banner->link }}">
+                            <a href="{{ $banner->link }}"
+                               class="d-block"
+                               @if($banner->open_new_tab) target="_blank" rel="noopener noreferrer" @endif>
                         @endif
 
                         {{-- Desktop Image --}}
@@ -44,14 +74,21 @@
 
             </div>
 
+            {{-- Indicators (below banner on mobile) --}}
+            <div class="carousel-indicators">
+                @foreach ($banners as $i => $banner)
+                    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ $i }}"
+                        class="{{ $i === 0 ? 'active' : '' }}" aria-label="Slide {{ $i + 1 }}">
+                    </button>
+                @endforeach
+            </div>
+
             {{-- Controls --}}
             <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-
                 <span class="carousel-control-prev-icon"></span>
             </button>
 
             <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-
                 <span class="carousel-control-next-icon"></span>
             </button>
 
@@ -79,131 +116,30 @@
     @if ($featuredCategories->count())
 
         <section class="cat-slide-section">
-            <div class="container mt-4 mb-4">
-                <div class="row mb-4">
-                    <div class="col-12 text-center">
-                        <h3 class="fw-bold">Our Category </h3>
-                        <p class="text-muted mb-0">Explore Our Popular Categories</p>
-                    </div>
-                </div>
-                <div class="cat-swiper-wrap">
-                    <button class="cat-nav-btn cat-prev"><i class="bi bi-chevron-left"></i></button>
-
-                    <div class="swiper cat-swiper">
-                        <div class="swiper-wrapper">
-
-                            @foreach ($featuredCategories as $cat)
-                                <div class="swiper-slide">
-                                    <a href="{{ route('shop.category', $cat->slug) }}"
-                                        class="cat-slide-card text-decoration-none">
-                                        <div class="cat-slide-img">
-                                            @if ($cat->image)
-                                                <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}">
-                                            @else
-                                                <img src="{{ base_public_url('assets/img/no-category.jpg') }}"
-                                                    alt="{{ $cat->name }}">
-                                            @endif
-                                        </div>
-                                        <h6>{{ $cat->name }}</h6>
-                                    </a>
+            <div class="container-fluid px-3 px-lg-4 px-xxl-5 mt-3 mb-3">
+                <div class="utsav-cat-grid">
+                    @foreach ($featuredCategories as $cat)
+                        <div class="utsav-cat-cell">
+                            <a href="{{ route('shop.category', $cat->slug) }}"
+                                class="cat-arch-card text-decoration-none">
+                                <div class="cat-arch-img">
+                                    @if ($cat->image)
+                                        <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" loading="lazy">
+                                    @else
+                                        <img src="{{ base_public_url('assets/img/no-category.jpg') }}"
+                                            alt="{{ $cat->name }}" loading="lazy">
+                                    @endif
                                 </div>
-                            @endforeach
-
+                                <div class="cat-arch-body">
+                                    <h6 class="cat-arch-title">{{ $cat->name }}</h6>
+                                </div>
+                            </a>
                         </div>
-                    </div>
-
-                    <button class="cat-nav-btn cat-next"><i class="bi bi-chevron-right"></i></button>
-
+                    @endforeach
                 </div>
 
             </div>
         </section>
-
-
-
-        <section class="cat-slide-section py-5">
-            <div class="container">
-
-                <div class="row mb-4">
-                    <div class="col-12 text-center">
-                        <h3 class="fw-bold">Gifting Guide</h3>
-                        <p class="text-muted mb-0">Explore Our Popular Categories</p>
-                    </div>
-                </div>
-
-                <div class="row g-4 justify-content-center">
-
-                    <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                        <div class="card border-0 h-100">
-                            <img src="{{ base_public_url('assets/img/cat/01.webp') }}" class="card-img-top img-fluid"
-                                alt="Category">
-                        </div>
-                    </div>
-
-                    <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                        <div class="card border-0 h-100">
-                            <img src="{{ base_public_url('assets/img/cat/02.webp') }}" class="card-img-top img-fluid"
-                                alt="Category">
-                        </div>
-                    </div>
-
-                    <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                        <div class="card border-0 h-100">
-                            <img src="{{ base_public_url('assets/img/cat/03.webp') }}" class="card-img-top img-fluid"
-                                alt="Category">
-                        </div>
-                    </div>
-
-                    <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                        <div class="card border-0 h-100">
-                            <img src="{{ base_public_url('assets/img/cat/04.webp') }}" class="card-img-top img-fluid"
-                                alt="Category">
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-        @once
-            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.css">
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
-            <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    new Swiper('.cat-swiper', {
-                        slidesPerView: 6,
-                        spaceBetween: 18,
-                        navigation: {
-                            nextEl: '.cat-next',
-                            prevEl: '.cat-prev',
-                        },
-                        breakpoints: {
-                            0: {
-                                slidesPerView: 3.2,
-                                spaceBetween: 8
-                            },
-                            480: {
-                                slidesPerView: 4,
-                                spaceBetween: 10
-                            },
-                            768: {
-                                slidesPerView: 4.5,
-                                spaceBetween: 14
-                            },
-                            992: {
-                                slidesPerView: 5,
-                                spaceBetween: 16
-                            },
-                            1200: {
-                                slidesPerView: 6,
-                                spaceBetween: 18
-                            },
-                        }
-                    });
-                });
-            </script>
-        @endonce
 
     @endif
 
@@ -220,35 +156,115 @@
 
     {{-- Trending Products --}}
     @if ($trendingProducts->count())
-        <section class="py-5"
-            style="
-            background:radial-gradient(circle at top right, rgb(241 226 203), #f4e6d1 30%), linear-gradient(180deg, #F8FCFB 0%, #F1FAF8 50%, #ECF7F5 100%);
-            ">
+        @php
+            $__trTitle = trim(setting('section_trending_heading', 'Trending Collection'));
+            $__trParts = explode(' ', $__trTitle, 2);
+        @endphp
+        <section class="py-5 utsav-showcase-band utsav-band-silk">
             <div class="container">
-                <div class="section-header text-center mb-5">
-                    <span class="category-mini-title">
-                        Most Loved
-                    </span>
-                    <h2 class="category-main-title">
-                        Trending Collection
-                    </h2>
-                    <p class="text-dark">
-                        Explore our trending jewelry collection featuring stylish necklaces, elegant earrings, beautiful
-                        rings, bracelets, and premium accessories loved by fashion enthusiasts.
-                    </p>
+                <div class="utsav-section-bar">
+                    <div class="utsav-section-bar-left">
+                        @if(setting('section_trending_subheading', 'Most Loved'))
+                            <span class="utsav-eyebrow">{{ setting('section_trending_subheading', 'Most Loved') }}</span>
+                        @endif
+                        <h2 class="utsav-section-heading">
+                            {{ $__trParts[0] }}@if(!empty($__trParts[1])) <span class="utsav-heading-gold">{{ $__trParts[1] }}</span>@endif
+                        </h2>
+                        @if(setting('section_trending_content', 'Explore our handpicked collection of elegant jewelry, crafted to make every moment more special.'))
+                            <p class="utsav-section-sub">{{ setting('section_trending_content', 'Explore our handpicked collection of elegant jewelry, crafted to make every moment more special.') }}</p>
+                        @endif
+                    </div>
+                    <a href="{{ route('shop') }}" class="utsav-view-all-link">
+                        <span>View All Collection</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
 
-                <div class="row g-3">
+                <div class="row g-3 g-md-4">
                     @foreach ($trendingProducts as $product)
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
-                <div class="text-center mt-4">
-                    <a href="{{ route('shop') }}" class="btn btn-outline-pink px-4">View All Products</a>
-                </div>
             </div>
         </section>
     @endif
+
+    {{-- Mid-Page Promotional / Ads Banner (Full-Width with Top & Bottom Space) --}}
+    <section class="utsav-ads-section py-4 py-md-5 bg-white">
+        <div class="container-fluid px-0">
+            @if (isset($middleBanners) && $middleBanners->count() > 1)
+                <div id="midAdsBannerCarousel" class="carousel slide utsav-ads-banner-card" data-bs-ride="carousel" data-bs-interval="5000">
+                    <div class="carousel-inner">
+                        @foreach ($middleBanners as $i => $adBanner)
+                            @php
+                                $adHref = $adBanner->link ? trim($adBanner->link) : null;
+                                $adTarget = $adBanner->open_new_tab ? '_blank' : '_self';
+                                $adRel = $adBanner->open_new_tab ? 'noopener noreferrer' : '';
+                            @endphp
+                            <div class="carousel-item {{ $i === 0 ? 'active' : '' }}">
+                                @if ($adHref)
+                                    <a href="{{ $adHref }}" target="{{ $adTarget }}" @if($adRel) rel="{{ $adRel }}" @endif class="d-block utsav-ads-link">
+                                @endif
+                                    <img src="{{ base_public_url('storage/' . $adBanner->image) }}"
+                                         alt="{{ $adBanner->title ?? 'Promotional Offer' }}"
+                                         class="utsav-ads-banner-img w-100 {{ $adBanner->mobile_image ? 'd-none d-md-block' : 'd-block' }}"
+                                         loading="lazy">
+                                    @if ($adBanner->mobile_image)
+                                        <img src="{{ base_public_url('storage/' . $adBanner->mobile_image) }}"
+                                             alt="{{ $adBanner->title ?? 'Promotional Offer' }}"
+                                             class="utsav-ads-banner-img w-100 d-block d-md-none"
+                                             loading="lazy">
+                                    @endif
+                                @if ($adHref)
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                    <button class="carousel-control-prev utsav-ads-nav" type="button" data-bs-target="#midAdsBannerCarousel" data-bs-slide="prev" aria-label="Previous Ad">
+                        <span class="utsav-ads-nav-btn"><i class="bi bi-chevron-left"></i></span>
+                    </button>
+                    <button class="carousel-control-next utsav-ads-nav" type="button" data-bs-target="#midAdsBannerCarousel" data-bs-slide="next" aria-label="Next Ad">
+                        <span class="utsav-ads-nav-btn"><i class="bi bi-chevron-right"></i></span>
+                    </button>
+                </div>
+            @elseif (isset($middleBanners) && $middleBanners->count() === 1)
+                @php
+                    $adBanner = $middleBanners->first();
+                    $adHref = $adBanner->link ? trim($adBanner->link) : null;
+                    $adTarget = $adBanner->open_new_tab ? '_blank' : '_self';
+                    $adRel = $adBanner->open_new_tab ? 'noopener noreferrer' : '';
+                @endphp
+                <div class="utsav-ads-banner-card">
+                    @if ($adHref)
+                        <a href="{{ $adHref }}" target="{{ $adTarget }}" @if($adRel) rel="{{ $adRel }}" @endif class="d-block utsav-ads-link">
+                    @endif
+                        <img src="{{ base_public_url('storage/' . $adBanner->image) }}"
+                             alt="{{ $adBanner->title ?? 'Promotional Offer' }}"
+                             class="utsav-ads-banner-img w-100 {{ $adBanner->mobile_image ? 'd-none d-md-block' : 'd-block' }}"
+                             loading="lazy">
+                        @if ($adBanner->mobile_image)
+                            <img src="{{ base_public_url('storage/' . $adBanner->mobile_image) }}"
+                                 alt="{{ $adBanner->title ?? 'Promotional Offer' }}"
+                                 class="utsav-ads-banner-img w-100 d-block d-md-none"
+                                 loading="lazy">
+                        @endif
+                    @if ($adHref)
+                        </a>
+                    @endif
+                </div>
+            @else
+                <div class="utsav-ads-banner-card">
+                    <a href="{{ route('shop') }}" class="d-block utsav-ads-link">
+                        <img src="{{ base_public_url('assets/img/collections.png') }}"
+                             alt="Utsav by Shyamoraa — Festive & Bridal Collection"
+                             class="utsav-ads-banner-img w-100 d-block"
+                             loading="lazy">
+                    </a>
+                </div>
+            @endif
+        </div>
+    </section>
 
     {{-- Flash Sale --}}
     @if ($saleProducts->count())
@@ -282,35 +298,31 @@
 
     {{-- New Arrivals --}}
     @if ($newArrivals->count())
-        <section class="py-5"
-            style="
-            background:
-            radial-gradient(circle at top right,
-            rgba(20,184,166,.08),
-            transparent 30%),
-            linear-gradient(
-            180deg,
-            #F8FCFB 0%,
-            #F1FAF8 50%,
-            #ECF7F5 100%
-            );
-
-            ">
+        @php
+            $__naTitle = trim(setting('section_new_arrivals_heading', 'New Arrivals'));
+            $__naParts = explode(' ', $__naTitle, 2);
+        @endphp
+        <section class="py-5 utsav-showcase-band utsav-band-ivory">
             <div class="container">
-                <div class="section-header text-center mb-5">
-                    <span class="category-mini-title">
-                        Fresh Collections
-                    </span>
-                    <h2 class="category-main-title">
-                        New Arrivals
-                    </h2>
-                    <p class="text-dark">
-                        Discover our newest jewelry collection featuring elegant necklaces, sparkling earrings, stylish
-                        rings, bracelets, and timeless accessories crafted for every occasion.
-                    </p>
+                <div class="utsav-section-bar">
+                    <div class="utsav-section-bar-left">
+                        @if(setting('section_new_arrivals_subheading', 'Fresh Collections'))
+                            <span class="utsav-eyebrow">{{ setting('section_new_arrivals_subheading', 'Fresh Collections') }}</span>
+                        @endif
+                        <h2 class="utsav-section-heading">
+                            {{ $__naParts[0] }}@if(!empty($__naParts[1])) <span class="utsav-heading-gold">{{ $__naParts[1] }}</span>@endif
+                        </h2>
+                        @if(setting('section_new_arrivals_content', 'Discover our newest jewelry collection featuring elegant necklaces, sparkling earrings, stylish rings, bracelets, and timeless accessories crafted for every occasion.'))
+                            <p class="utsav-section-sub">{{ setting('section_new_arrivals_content', 'Discover our newest jewelry collection featuring elegant necklaces, sparkling earrings, stylish rings, bracelets, and timeless accessories crafted for every occasion.') }}</p>
+                        @endif
+                    </div>
+                    <a href="{{ route('shop', ['sort' => 'latest']) }}" class="utsav-view-all-link">
+                        <span>Shop New In</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
 
-                <div class="row g-3">
+                <div class="row g-3 g-md-4">
                     @foreach ($newArrivals as $product)
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
@@ -321,25 +333,30 @@
 
     {{-- Best Sellers --}}
     @if ($bestSellers->count())
-        <section class="py-5"
-            style="
-                    background:
-                    radial-gradient(circle at top right, rgb(241 226 203), #f4e6d1 30%), linear-gradient(180deg, #F8FCFB 0%, #F1FAF8 50%, #ECF7F5 100%);
-                    ">
+        @php
+            $__bsTitle = trim(setting('section_best_seller_heading', 'Best Sellers'));
+            $__bsParts = explode(' ', $__bsTitle, 2);
+        @endphp
+        <section class="py-5 utsav-showcase-band utsav-band-bestseller">
             <div class="container">
-                <div class="section-header text-center mb-5">
-                    <span class="category-mini-title">
-                        Customer Favorites
-                    </span>
-                    <h2 class="category-main-title">
-                        Best Sellers
-                    </h2>
-                    <p class="text-dark">
-                        Explore our best-selling jewelry collection featuring timeless necklaces, elegant earrings, stylish
-                        rings, bracelets, and premium accessories loved by our customers.
-                    </p>
+                <div class="utsav-section-bar">
+                    <div class="utsav-section-bar-left">
+                        @if(setting('section_best_seller_subheading', 'Customer Favorites'))
+                            <span class="utsav-eyebrow">{{ setting('section_best_seller_subheading', 'Customer Favorites') }}</span>
+                        @endif
+                        <h2 class="utsav-section-heading">
+                            {{ $__bsParts[0] }}@if(!empty($__bsParts[1])) <span class="utsav-heading-gold">{{ $__bsParts[1] }}</span>@endif
+                        </h2>
+                        @if(setting('section_best_seller_content', 'Explore our best-selling jewelry collection featuring timeless necklaces, elegant earrings, stylish rings, bracelets, and premium accessories loved by our customers.'))
+                            <p class="utsav-section-sub">{{ setting('section_best_seller_content', 'Explore our best-selling jewelry collection featuring timeless necklaces, elegant earrings, stylish rings, bracelets, and premium accessories loved by our customers.') }}</p>
+                        @endif
+                    </div>
+                    <a href="{{ route('shop', ['sort' => 'popular']) }}" class="utsav-view-all-link">
+                        <span>View Best Sellers</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
-                <div class="row g-3">
+                <div class="row g-3 g-md-4">
                     @foreach ($bestSellers as $product)
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
@@ -359,23 +376,17 @@
                 </div>
                 <div class="row g-3">
                     @foreach ($latestBlogs as $blog)
-                        <div class="col-md-4">
-                            <a href="{{ route('blog.show', $blog->slug) }}" class="text-decoration-none">
-                                <div style="border-radius:14px;overflow:hidden;border:1px solid #e9ecef;transition:all .25s;"
-                                    onmouseover="this.style.boxShadow='0 4px 20px rgba(46,111,64,.1)'"
-                                    onmouseout="this.style.boxShadow=''">
-                                    <img src="{{ $blog->thumbnail_url }}"
-                                        style="width:100%;height:200px;object-fit:cover;" alt="{{ $blog->title }}">
+                                                <div class="col-md-4">
+                            <a href="{{ route('blog.show', $blog->slug) }}" class="text-decoration-none d-block h-100">
+                                <div class="utsav-blog-card h-100">
+                                    <div class="utsav-blog-img-wrap">
+                                        <img src="{{ $blog->thumbnail_url }}" alt="{{ $blog->title }}" loading="lazy">
+                                    </div>
                                     <div class="p-4">
-                                        <div
-                                            style="font-size:.75rem;color:var(--kkt-primary);font-weight:600;margin-bottom:8px;">
-                                            {{ $blog->published_at?->format('d M Y') }}</div>
-                                        <h6 style="font-weight:700;color:var(--kkt-dark);">
-                                            {{ Str::limit($blog->title, 60) }}</h6>
-                                        <p style="font-size:.84rem;color:#6c757d;">{{ Str::limit($blog->excerpt, 100) }}
-                                        </p>
-                                        <span style="color:var(--kkt-primary);font-size:.84rem;font-weight:600;">Read More
-                                            →</span>
+                                        <div class="utsav-blog-date">{{ $blog->published_at?->format('d M Y') }}</div>
+                                        <h6 class="utsav-blog-title">{{ Str::limit($blog->title, 60) }}</h6>
+                                        <p class="utsav-blog-excerpt">{{ Str::limit($blog->excerpt, 100) }}</p>
+                                        <span class="utsav-blog-more">Read More <i class="bi bi-arrow-right ms-1"></i></span>
                                     </div>
                                 </div>
                             </a>

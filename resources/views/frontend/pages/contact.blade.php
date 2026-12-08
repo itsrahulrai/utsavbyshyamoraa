@@ -1,5 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Contact Us')
+@section('full_title', 'Contact Us | ' . setting('site_name', config('app.name')))
+@section('meta_description', 'Contact ' . setting('site_name', config('app.name')) . ' for order help, product questions and support. We reply quickly.')
 @push('styles')
     <style>
      /*================================================

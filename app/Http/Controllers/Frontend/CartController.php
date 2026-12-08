@@ -5,11 +5,15 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Services\CartService;
+use App\Services\TrackingService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function __construct(private CartService $cartService) {}
+    public function __construct(
+        private CartService $cartService,
+        private TrackingService $tracking
+    ) {}
 
     public function index()
     {
@@ -32,11 +36,24 @@ class CartController extends Controller
             $request->product_variant_id
         );
 
+        // Tracking payload for GTM/Meta AddToCart (built from DB prices; never breaks add-to-cart)
+        $tracking = null;
+        try {
+            $tracking = $this->tracking->addToCart(
+                (int) $request->product_id,
+                $request->product_variant_id ? (int) $request->product_variant_id : null,
+                (int) $request->input('quantity', 1)
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         if ($request->ajax()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Item added to cart!',
-                'count'   => $this->cartService->count(),
+                'success'  => true,
+                'message'  => 'Item added to cart!',
+                'count'    => $this->cartService->count(),
+                'tracking' => $tracking,
             ]);
         }
 

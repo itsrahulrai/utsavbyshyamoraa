@@ -9,6 +9,7 @@ class ProductVariant extends Model
 {
     protected $fillable = [
         'product_id', 'sku', 'size', 'color', 'color_hex',
+        'metal', 'purity', 'gemstone',
         'attributes', 'price', 'sale_price', 'stock', 'image', 'is_active',
     ];
 
@@ -19,11 +20,13 @@ class ProductVariant extends Model
         'is_active'  => 'boolean',
     ];
 
+    protected $appends = ['image_url', 'label'];
+
     public function product(): BelongsTo { return $this->belongsTo(Product::class); }
 
     public function getLabelAttribute(): string
     {
-        $parts = array_filter([$this->color, $this->size]);
+        $parts = array_filter([$this->color, $this->metal, $this->purity, $this->size, $this->gemstone]);
         return implode(' / ', $parts) ?: $this->sku;
     }
 

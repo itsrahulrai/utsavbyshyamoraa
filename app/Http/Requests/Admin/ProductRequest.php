@@ -35,6 +35,24 @@ class ProductRequest extends FormRequest
             'meta_title'        => 'nullable|string|max:160',
             'meta_description'  => 'nullable|string|max:300',
             'meta_keywords'     => 'nullable|string',
+
+            // Variants
+            'variants'                => 'nullable|array',
+            'variants.*.id'           => 'nullable|integer|exists:product_variants,id',
+            'variants.*.sku'          => 'nullable|string|max:100',
+            'variants.*.size'         => 'nullable|string|max:50',
+            'variants.*.color'        => 'nullable|string|max:50',
+            'variants.*.color_hex'    => 'nullable|string|max:20',
+            'variants.*.metal'        => 'nullable|string|max:50',
+            'variants.*.purity'       => 'nullable|string|max:50',
+            'variants.*.gemstone'     => 'nullable|string|max:50',
+            'variants.*.price'        => 'nullable|numeric|min:0',
+            'variants.*.sale_price'   => 'nullable|numeric|min:0',
+            'variants.*.stock'        => 'nullable|integer|min:0',
+            'variants.*.is_active'    => 'nullable|boolean',
+            'variant_images.*'        => 'nullable|image|max:2048',
+            'deleted_variants'        => 'nullable|array',
+            'deleted_variants.*'      => 'integer|exists:product_variants,id',
         ];
     }
 
@@ -49,6 +67,15 @@ class ProductRequest extends FormRequest
         }
         if (!$this->filled('sku') && $this->filled('name')) {
             $this->merge(['sku' => 'SCC-' . strtoupper(substr(md5($this->name . time()), 0, 8))]);
+        }
+
+        // Normalize each variant row's checkbox value ("is_active" only present when checked)
+        if ($this->has('variants') && is_array($this->variants)) {
+            $variants = $this->variants;
+            foreach ($variants as $index => $variant) {
+                $variants[$index]['is_active'] = isset($variant['is_active']) ? 1 : 0;
+            }
+            $this->merge(['variants' => $variants]);
         }
     }
 }

@@ -1,5 +1,8 @@
 @extends('layouts.app')
-@section('title', 'Shop')
+@section('full_title', $subcategory->meta_title ?: $subcategory->name . ' | ' . config('app.name'))
+@section('meta_description', $subcategory->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $subcategory->description)), 155, ''))
+@section('og_title', $subcategory->meta_title ?: $subcategory->name)
+@section('og_description', $subcategory->meta_description)
 
 @section('content')
 <div class="breadcrumb-kkt">
@@ -14,8 +17,8 @@
 <section class="py-4">
     <div class="container">
         <div class="row g-4">
-            {{-- Sidebar Filters --}}
-            <div class="col-lg-3">
+            {{-- Sidebar Filters (Desktop Only - M1) --}}
+            <div class="col-lg-3 d-none d-lg-block">
                 <div class="p-4 bg-white rounded-4 border" style="position:sticky;top:80px;">
                     <h6 class="fw-700 mb-4">Filters</h6>
                     <form method="GET" id="filter-form">
@@ -61,9 +64,10 @@
 
             {{-- Products Grid --}}
             <div class="col-lg-9">
+                <h1 class="visually-hidden">{{ $subcategory->name }}</h1>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="text-muted" style="font-size:.88rem;">{{ $products->total() }} products found</span>
-                    <select name="sort" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()" form="filter-form">
+                    <select name="sort" class="form-select form-select-sm d-none d-lg-block" style="width:auto;" onchange="this.form.submit()" form="filter-form">
                         <option value="latest" {{ request('sort','latest') === 'latest' ? 'selected' : '' }}>Latest</option>
                         <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low → High</option>
                         <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High → Low</option>
@@ -89,4 +93,12 @@
         </div>
     </div>
 </section>
+@if($products->currentPage() === 1 && trim(strip_tags((string) $subcategory->description)) !== '')
+<section class="pb-5">
+    <div class="container">
+        <div class="seo-content">{!! $subcategory->description !!}</div>
+    </div>
+</section>
+@endif
+@include('partials.mobile-shop-controls', ['categories' => $categories, 'resetUrl' => route('shop.subcategory', [$category->slug, $subcategory->slug])])
 @endsection

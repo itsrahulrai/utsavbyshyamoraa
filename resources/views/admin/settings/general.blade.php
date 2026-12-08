@@ -43,6 +43,22 @@
                 <span>SEO</span>
             </button>
 
+            <button type="button"
+                class="list-group-item list-group-item-action"
+                data-bs-toggle="tab"
+                data-bs-target="#offer-popup-tab">
+                <i class="bi bi-megaphone-fill"></i>
+                <span>Offer Popup</span>
+            </button>
+
+            <button type="button"
+                class="list-group-item list-group-item-action"
+                data-bs-toggle="tab"
+                data-bs-target="#sections-tab">
+                <i class="bi bi-layout-text-window-reverse"></i>
+                <span>Homepage Sections</span>
+            </button>
+
         </div>
 
     </div>
@@ -252,6 +268,121 @@
                                 </div>
                             </div>
 
+                        </div>
+                    </div>
+
+                    <!-- Offer Popup -->
+                    <div class="tab-pane fade" id="offer-popup-tab">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Offer Popup</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted" style="font-size:.85rem;">
+                                    Shown as a popup on the homepage when a visitor arrives. Upload a banner image
+                                    and use the switch to turn it on or off — no need to remove the image to hide it.
+                                </p>
+
+                                <div class="row g-3 align-items-start">
+
+                                    <div class="col-12">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" role="switch"
+                                                name="offer_popup_active" id="offer_popup_active" value="1"
+                                                {{ ($settings['offer_popup_active'] ?? false) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="offer_popup_active">
+                                                Display offer popup on homepage
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Banner Image</label>
+                                        <input type="file" name="offer_popup_image" class="form-control" accept="image/*">
+                                        <div class="form-text">Recommended size: 600 &times; 400 px.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label d-block">Current Banner</label>
+                                        @if(!empty($settings['offer_popup_image']))
+                                            <img src="{{ asset('public/storage/' . $settings['offer_popup_image']) }}"
+                                                 alt="Offer banner"
+                                                 style="width:150px;height:100px;object-fit:cover;border-radius:8px;border:1px solid #e9ecef;">
+                                        @else
+                                            <span class="text-muted" style="font-size:.85rem;">No banner uploaded yet.</span>
+                                        @endif
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Homepage Sections (W1) -->
+                    <div class="tab-pane fade" id="sections-tab">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Homepage Section Headings &amp; Content</h5>
+                            </div>
+                            <div class="card-body">
+                                @php
+                                    $sectionConfigs = [
+                                        'category' => [
+                                            'label' => 'Our Category Section',
+                                            'def_heading' => 'Our Category',
+                                            'def_subheading' => 'Explore Our Popular Categories',
+                                            'def_content' => '',
+                                        ],
+                                        'trending' => [
+                                            'label' => 'Trending Collection Section',
+                                            'def_heading' => 'Trending Collection',
+                                            'def_subheading' => 'Most Loved',
+                                            'def_content' => 'Explore our trending jewelry collection featuring stylish necklaces, elegant earrings, beautiful rings, bracelets, and premium accessories loved by fashion enthusiasts.',
+                                        ],
+                                        'new_arrivals' => [
+                                            'label' => 'New Arrivals Section',
+                                            'def_heading' => 'New Arrivals',
+                                            'def_subheading' => 'Fresh Collections',
+                                            'def_content' => 'Discover our newest jewelry collection featuring elegant necklaces, sparkling earrings, stylish rings, bracelets, and timeless accessories crafted for every occasion.',
+                                        ],
+                                        'best_seller' => [
+                                            'label' => 'Best Seller Section',
+                                            'def_heading' => 'Best Sellers',
+                                            'def_subheading' => 'Customer Favorites',
+                                            'def_content' => 'Explore our best-selling jewelry collection featuring timeless necklaces, elegant earrings, stylish rings, bracelets, and premium accessories loved by our customers.',
+                                        ],
+                                    ];
+                                @endphp
+
+                                @foreach($sectionConfigs as $sKey => $cfg)
+                                    <div class="border rounded-3 p-3 mb-4 bg-light bg-opacity-50">
+                                        <h6 class="fw-700 mb-3">{{ $cfg['label'] }}</h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Heading</label>
+                                                <input type="text"
+                                                       name="section_{{ $sKey }}_heading"
+                                                       value="{{ $settings['section_' . $sKey . '_heading'] ?? $cfg['def_heading'] }}"
+                                                       class="form-control">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Sub-heading</label>
+                                                <input type="text"
+                                                       name="section_{{ $sKey }}_subheading"
+                                                       value="{{ $settings['section_' . $sKey . '_subheading'] ?? $cfg['def_subheading'] }}"
+                                                       class="form-control">
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Content Text</label>
+                                                <textarea name="section_{{ $sKey }}_content"
+                                                          rows="2"
+                                                          class="form-control"
+                                                          placeholder="Optional description shown below the heading">{{ $settings['section_' . $sKey . '_content'] ?? $cfg['def_content'] }}</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 

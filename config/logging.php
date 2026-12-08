@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Dedicated log for checkout / Razorpay / order problems -> storage/logs/payments-YYYY-MM-DD.log
+        'payments' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/payments.log'),
+            'level' => 'debug',
+            'days' => 60,
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

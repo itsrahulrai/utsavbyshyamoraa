@@ -87,16 +87,17 @@
 
                         </div>
 
-                        {{-- Description --}}
+                        {{-- Structured SEO Content (W4: H1, H2, H3, paragraph, bullets, bold) --}}
                         <div class="mb-3">
 
                             <label class="form-label small fw-medium">
-                                Description
+                                Category Content (H1, H2, H3, Paragraphs, Bullets, Bold)
                             </label>
-
+                            <div id="category-quill-editor" style="min-height:220px;background:#fff;">{!! old('description', $category->description ?? '') !!}</div>
                             <textarea name="description"
-                                      rows="4"
-                                      class="form-control rounded-3">{{ old('description', $category->description ?? '') }}</textarea>
+                                      id="category-description-input"
+                                      class="d-none">{{ old('description', $category->description ?? '') }}</textarea>
+                            <div class="form-text">Use at most one H1 per category page; use H2/H3 for sub-sections.</div>
 
                         </div>
 
@@ -171,6 +172,53 @@
 
                     </div>
 
+                </div>
+
+                {{-- Category FAQs (W4) --}}
+                <div class="card border-0 shadow-sm rounded-4 mt-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="fw-semibold mb-0">Category FAQs (SEO Schema &amp; Accordion)</h6>
+                                <small class="text-muted">Add multiple Question &amp; Answer pairs shown below the category content.</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-dark rounded-3" id="add-faq-btn">
+                                <i class="bi bi-plus-lg me-1"></i>Add FAQ
+                            </button>
+                        </div>
+
+                        <div id="faq-repeater">
+                            @php
+                                $existingFaqs = old('faqs', $category->faqs ?? []);
+                                if (empty($existingFaqs)) {
+                                    $existingFaqs = [['question' => '', 'answer' => '']];
+                                }
+                            @endphp
+                            @foreach($existingFaqs as $idx => $faq)
+                                <div class="faq-item border rounded-3 p-3 mb-3 bg-light bg-opacity-50">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-semibold text-muted">FAQ #{{ $loop->iteration }}</span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-faq-btn">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="mb-2">
+                                        <input type="text"
+                                               name="faqs[{{ $idx }}][question]"
+                                               class="form-control rounded-3"
+                                               placeholder="Question"
+                                               value="{{ $faq['question'] ?? '' }}">
+                                    </div>
+                                    <div>
+                                        <textarea name="faqs[{{ $idx }}][answer]"
+                                                  rows="2"
+                                                  class="form-control rounded-3"
+                                                  placeholder="Answer">{{ $faq['answer'] ?? '' }}</textarea>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -281,6 +329,8 @@
 
 
 @push('scripts')
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
 <script>
 
@@ -293,6 +343,65 @@ document.getElementById('category-name').addEventListener('keyup', function () {
 
     document.getElementById('category-slug').value = slug;
 
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const editorEl = document.getElementById('category-quill-editor');
+    const hiddenInput = document.getElementById('category-description-input');
+    if (editorEl && hiddenInput && typeof Quill !== 'undefined') {
+        const quill = new Quill(editorEl, {
+            theme: 'snow',
+            placeholder: 'Write structured SEO content with H1, H2, H3, paragraphs, and bullets...',
+            modules: {
+                toolbar: [
+                    [{ header: [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['link', 'clean']
+                ]
+            }
+        });
+        const form = editorEl.closest('form');
+        if (form) {
+            form.addEventListener('submit', function () {
+                const html = quill.root.innerHTML.trim();
+                hiddenInput.value = (html === '<p><br></p>') ? '' : html;
+            });
+        }
+    }
+
+    const repeater = document.getElementById('faq-repeater');
+    const addBtn = document.getElementById('add-faq-btn');
+    if (repeater && addBtn) {
+        let faqIndex = repeater.querySelectorAll('.faq-item').length;
+        addBtn.addEventListener('click', function () {
+            const idx = faqIndex++;
+            const row = document.createElement('div');
+            row.className = 'faq-item border rounded-3 p-3 mb-3 bg-light bg-opacity-50';
+            row.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold text-muted">FAQ</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-faq-btn">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+                <div class="mb-2">
+                    <input type="text" name="faqs[${idx}][question]" class="form-control rounded-3" placeholder="Question">
+                </div>
+                <div>
+                    <textarea name="faqs[${idx}][answer]" rows="2" class="form-control rounded-3" placeholder="Answer"></textarea>
+                </div>
+            `;
+            repeater.appendChild(row);
+        });
+
+        repeater.addEventListener('click', function (e) {
+            const btn = e.target.closest('.remove-faq-btn');
+            if (btn) {
+                btn.closest('.faq-item')?.remove();
+            }
+        });
+    }
 });
 
 </script>

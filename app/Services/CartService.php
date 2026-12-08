@@ -30,24 +30,57 @@ class CartService
         return Cart::where($this->getIdentifier())->sum('quantity');
     }
 
+    // public function add(int $productId, int $quantity = 1, ?int $variantId = null): void
+    // {
+    //     $identifier = $this->getIdentifier();
+    //     $query = Cart::where($identifier)
+    //         ->where('product_id', $productId)
+    //         ->where('product_variant_id', $variantId);
+
+    //     $cartItem = $query->first();
+    //     if ($cartItem) {
+    //         $cartItem->increment('quantity', $quantity);
+    //     } else {
+    //         Cart::create(array_merge($identifier, [
+    //             'product_id'         => $productId,
+    //             'product_variant_id' => $variantId,
+    //             'quantity'           => $quantity,
+    //         ]));
+    //     }
+    // }
+
+
     public function add(int $productId, int $quantity = 1, ?int $variantId = null): void
     {
+        \Log::info('ADD TO CART', [
+            'session_id' => Session::getId(),
+            'identifier' => $this->getIdentifier(),
+        ]);
+
         $identifier = $this->getIdentifier();
+
         $query = Cart::where($identifier)
             ->where('product_id', $productId)
             ->where('product_variant_id', $variantId);
 
         $cartItem = $query->first();
+
         if ($cartItem) {
             $cartItem->increment('quantity', $quantity);
         } else {
-            Cart::create(array_merge($identifier, [
-                'product_id'         => $productId,
+            $cart = Cart::create(array_merge($identifier, [
+                'product_id' => $productId,
                 'product_variant_id' => $variantId,
-                'quantity'           => $quantity,
+                'quantity' => $quantity,
             ]));
+
+            \Log::info('CART CREATED', [
+                'db_session_id' => $cart->session_id,
+            ]);
         }
     }
+
+
 
     public function update(int $cartId, int $quantity): void
     {
@@ -99,10 +132,12 @@ class CartService
     }
 
     /** Merge guest cart into user cart after login */
-    public function mergeTo(int $userId): void
+    public function mergeTo(int $userId, ?string $sessionId = null): void
     {
-        $sessionId = Session::getId();
+        $sessionId  = $sessionId ?? Session::getId();
+         \Log::info('CART MERGE', ['session_id' => $sessionId, 'user_id' => $userId]);
         $guestItems = Cart::where('session_id', $sessionId)->get();
+         \Log::info('GUEST ITEMS FOUND', ['count' => $guestItems->count()]);
 
         foreach ($guestItems as $item) {
             $existing = Cart::where('user_id', $userId)
@@ -117,5 +152,11 @@ class CartService
                 $item->update(['user_id' => $userId, 'session_id' => null]);
             }
         }
+    }
+
+    /** Whether a given (guest) session currently has cart items — used to decide post-login redirect */
+    public function hasGuestItems(string $sessionId): bool
+    {
+        return Cart::where('session_id', $sessionId)->exists();
     }
 }

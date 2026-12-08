@@ -10,69 +10,117 @@
             <button id="rzp-button" class="btn btn-primary btn-lg px-5 fw-700">
                 Pay ₹{{ number_format($order->total, 2) }}
             </button>
+            <div id="rzp-notice" class="mt-3 text-danger" style="font-size:.85rem;display:none;"></div>
             <div class="mt-3" style="font-size:.76rem;color:#6c757d;"><i class="bi bi-lock-fill me-1"></i>Secured by Razorpay</div>
         </div>
     </div>
 </div>
+@php
+    $rzpSiteName = setting('site_name', 'UTSAV');
+    $rzpDesc     = 'Order #' . $order->order_number;
+    $rzpName     = $order->user->name ?? '';
+    $rzpEmail    = $order->user->email ?? '';
+    $rzpPhone    = $order->user->phone ?? '';
+@endphp
 @push('scripts')
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-var options = {
-    key: '{{ $rpData["key_id"] }}',
-    amount: {{ $rpData["amount"] }},
-    currency: '{{ $rpData["currency"] }}',
-    name: '{{ setting("site_name", "UTSAV") }}',
-    description: 'Order #{{ $order->order_number }}',
-    order_id: '{{ $rpData["razorpay_order_id"] }}',
+(function () {
+    var csrf      = @json(csrf_token());
+    var cbUrl     = @json(route('checkout.razorpay.callback'));
+    var failedUrl = @json(route('checkout.razorpay.failed'));
+    var orderNo   = @json($order->order_number);
+    var rpOrderId = @json($rpData['razorpay_order_id']);
+    var btn       = document.getElementById('rzp-button');
+    var notice    = document.getElementById('rzp-notice');
+    var paid      = false;
 
-    prefill: {
-        name: '{{ $order->user->name }}',
-        email: '{{ $order->user->email }}',
-        contact: '{{ $order->user->phone }}'
-    },
+    function showNotice(msg) { notice.textContent = msg; notice.style.display = 'block'; }
 
-    theme: {
-        color: '#2E6F40'
-    },
+    // values are JSON-encoded so names like  D'Souza  are safe inside JavaScript (old code broke on them)
+    var options = {
+        key:         @json($rpData['key_id']),
+        amount:      @json($rpData['amount']),
+        currency:    @json($rpData['currency']),
+        name:        @json($rzpSiteName),
+        description: @json($rzpDesc),
+        order_id:    rpOrderId,
 
-    handler: function (response) {
-        var form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '{{ route("checkout.razorpay.callback") }}';
+        prefill: {
+            name:    @json($rzpName),
+            email:   @json($rzpEmail),
+            contact: @json($rzpPhone)
+        },
 
-        var fields = {
-            _token: '{{ csrf_token() }}',
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_signature: response.razorpay_signature
-        };
+        theme: { color: '#2E6F40' },
 
-        for (var k in fields) {
-            var input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = k;
-            input.value = fields[k];
-            form.appendChild(input);
+        modal: {
+            ondismiss: function () {
+                if (!paid) {
+                    showNotice('Payment not completed. Click "Pay" to try again. Your order is saved.');
+                }
+            }
+        },
+
+        handler: function (response) {
+            paid = true;
+            btn.disabled = true;
+            btn.textContent = 'Confirming payment...';
+
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = cbUrl;
+
+            var fields = {
+                _token: csrf,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id:   response.razorpay_order_id,
+                razorpay_signature:  response.razorpay_signature
+            };
+
+            for (var k in fields) {
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = k;
+                input.value = fields[k];
+                form.appendChild(input);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
         }
+    };
 
-        document.body.appendChild(form);
-        form.submit();
+    if (typeof Razorpay === 'undefined') {
+        // checkout.js blocked / no internet
+        showNotice('Payment window could not load. Please check your internet connection and reload this page.');
+        return;
     }
-};
 
-var rzp = new Razorpay(options);
+    var rzp = new Razorpay(options);
 
-document.getElementById('rzp-button').onclick = function (e) {
-    e.preventDefault();
-    rzp.open();
-};
+    // send the REAL failure reason (bank declined, UPI timeout, etc.) to our server log
+    rzp.on('payment.failed', function (resp) {
+        try {
+            var err = (resp && resp.error) || {};
+            var body = new URLSearchParams({
+                _token: csrf,
+                order_number: orderNo,
+                rp_order_id: (err.metadata && err.metadata.order_id) || rpOrderId,
+                payment_id: (err.metadata && err.metadata.payment_id) || '',
+                code: err.code || '',
+                description: err.description || '',
+                source: err.source || '',
+                step: err.step || '',
+                reason: err.reason || ''
+            });
+            fetch(failedUrl, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true });
+        } catch (e) { /* ignore */ }
+    });
 
-window.onload = function () {
-    rzp.open();
-};
-var rzp = new Razorpay(options);
-document.getElementById('rzp-button').onclick = function(e) { rzp.open(); e.preventDefault(); };
-window.onload = function() { rzp.open(); };
+    btn.onclick = function (e) { e.preventDefault(); notice.style.display = 'none'; rzp.open(); };
+    window.addEventListener('load', function () { rzp.open(); });
+})();
 </script>
 @endpush
 @endsection

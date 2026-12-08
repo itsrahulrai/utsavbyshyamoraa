@@ -14,15 +14,22 @@ class Category extends Model
     protected $fillable = [
         'name', 'slug', 'description', 'image', 'icon',
         'meta_title', 'meta_description', 'meta_keywords',
-        'is_active', 'is_featured', 'sort_order',
+        'faqs', 'is_active', 'is_featured', 'sort_order',
     ];
 
     protected $casts = [
         'is_active'   => 'boolean',
         'is_featured' => 'boolean',
+        'faqs'        => 'array',
     ];
 
-    public function subcategories(): HasMany { return $this->hasMany(Subcategory::class)->where('is_active', true); }
+    public function subcategories(): HasMany
+    {
+        return $this->hasMany(Subcategory::class)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name');
+    }
     public function products(): HasMany      { return $this->hasMany(Product::class); }
     public function getImageUrlAttribute(): string
     {

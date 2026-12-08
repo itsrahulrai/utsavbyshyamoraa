@@ -13,35 +13,94 @@ class LoginController extends Controller
 {
     public function __construct(private CartService $cartService) {}
 
-    public function showForm() { return view('auth.login'); }
+    public function showForm()
+    {
+        return view('auth.login');
+    }
 
-    public function login(Request $request) {
+    // public function login(Request $request) {
+    //     $request->validate([
+    //         'email'    => 'required|email',
+    //         'password' => 'required',
+    //     ]);
+
+    //     $key = 'login.' . $request->ip();
+    //     if (RateLimiter::tooManyAttempts($key, 5)) {
+    //         return back()->withErrors(['email' => 'Too many login attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
+    //     }
+
+    //     if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+    //         if (!Auth::user()->is_active) {
+    //             Auth::logout();
+    //             return back()->withErrors(['email' => 'Your account has been disabled.']);
+    //         }
+    //         RateLimiter::clear($key);
+
+    //         // Capture the guest session id BEFORE regenerating it, so the cart merge
+    //         // looks up the correct (pre-login) session — otherwise the guest cart
+    //         // items become orphaned and appear to "disappear" after login.
+    //         $oldSessionId      = $request->session()->getId();
+    //         $hadGuestCartItems = $this->cartService->hasGuestItems($oldSessionId);
+
+    //         $request->session()->regenerate();
+    //         $this->cartService->mergeTo(Auth::id(), $oldSessionId);
+
+    //         $fallback = $hadGuestCartItems ? route('cart.index') : route('home');
+    //         return redirect()->intended($fallback);
+    //     }
+
+    //     RateLimiter::hit($key);
+    //     return back()->withErrors(['email' => 'Invalid credentials.'])->withInput($request->only('email'));
+    // }
+
+
+    public function login(Request $request)
+    {
+        $phone = trim((string) $request->input('phone'));
+        $request->merge([
+            'phone' => $phone,
+        ]);
+
         $request->validate([
-            'email'    => 'required|email',
+            'phone'    => 'required|string|max:15',
             'password' => 'required',
         ]);
 
         $key = 'login.' . $request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            return back()->withErrors(['email' => 'Too many login attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
+            return back()->withErrors(['phone' => 'Too many login attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
         }
 
-        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+        // Capture guest session BEFORE Auth::attempt()
+        $oldSessionId = $request->session()->getId();
+
+        if (Auth::attempt(['phone' => $phone, 'password' => $request->input('password')], $request->boolean('remember'))) {
+
             if (!Auth::user()->is_active) {
                 Auth::logout();
-                return back()->withErrors(['email' => 'Your account has been disabled.']);
+                return back()->withErrors(['phone' => 'Your account has been disabled.']);
             }
+
             RateLimiter::clear($key);
+
+            $hadGuestCartItems = $this->cartService->hasGuestItems($oldSessionId);
+
             $request->session()->regenerate();
-            $this->cartService->mergeTo(Auth::id());
-            return redirect()->intended(route('home'));
+
+            $this->cartService->mergeTo(Auth::id(), $oldSessionId);
+
+            $fallback = $hadGuestCartItems ? route('cart.index') : route('home');
+
+            return redirect()->intended($fallback);
         }
 
         RateLimiter::hit($key);
-        return back()->withErrors(['email' => 'Invalid credentials.'])->withInput($request->only('email'));
+        return back()->withErrors(['phone' => 'Invalid phone number or password.'])->withInput($request->only('phone'));
     }
 
-    public function logout(Request $request) {
+
+    public function logout(Request $request)
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -49,9 +108,13 @@ class LoginController extends Controller
     }
 
     // OTP Login
-    public function showOtpForm() { return view('auth.otp'); }
+    public function showOtpForm()
+    {
+        return view('auth.otp');
+    }
 
-    public function sendOtp(Request $request) {
+    public function sendOtp(Request $request)
+    {
         $request->validate(['phone' => 'required|string|max:15']);
         $user = User::where('phone', $request->phone)->first();
         if (!$user) {
@@ -67,7 +130,8 @@ class LoginController extends Controller
         return redirect()->route('login.otp.verify', ['phone' => $request->phone]);
     }
 
-    public function verifyOtp(Request $request) {
+    public function verifyOtp(Request $request)
+    {
         $request->validate(['phone' => 'required', 'otp' => 'required|string|size:6']);
         $user = User::where('phone', $request->phone)->first();
 
@@ -76,8 +140,14 @@ class LoginController extends Controller
         }
 
         $user->update(['otp' => null, 'otp_expires_at' => null, 'phone_verified_at' => now()]);
+
+        $oldSessionId      = $request->session()->getId();
+        $hadGuestCartItems = $this->cartService->hasGuestItems($oldSessionId);
+
         Auth::login($user);
-        $this->cartService->mergeTo($user->id);
-        return redirect()->route('home');
+        $request->session()->regenerate();
+        $this->cartService->mergeTo($user->id, $oldSessionId);
+
+        return redirect($hadGuestCartItems ? route('cart.index') : route('home'));
     }
 }

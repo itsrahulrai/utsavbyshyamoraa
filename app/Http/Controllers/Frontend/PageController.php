@@ -128,10 +128,13 @@ class PageController extends Controller
 
     public function sitemap()
     {
-        $products   = \App\Models\Product::active()->get(['slug','updated_at']);
-        $categories = \App\Models\Category::active()->get(['slug','updated_at']);
-        $blogs      = \App\Models\Blog::published()->get(['slug','updated_at']);
-        return response()->view('frontend.pages.sitemap', compact('products','categories','blogs'))
+        $products      = \App\Models\Product::active()->get(['slug', 'updated_at']);
+        $categories    = \App\Models\Category::active()->get(['slug', 'updated_at']);
+        $subcategories = \App\Models\Subcategory::with('category:id,slug')->where('is_active', true)->get()->filter(fn($s) => $s->category);
+        $blogs         = \App\Models\Blog::published()->get(['slug', 'updated_at']);
+        $pages         = Page::where('status', 'published')->get(['slug', 'updated_at']);
+
+        return response()->view('frontend.pages.sitemap', compact('products', 'categories', 'subcategories', 'blogs', 'pages'))
             ->header('Content-Type', 'application/xml');
     }
 

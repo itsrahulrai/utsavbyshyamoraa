@@ -7,13 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 class Banner extends Model
 {
     protected $fillable = [
+        'title',
+        'subtitle',
         'image',
         'mobile_image',
-        'is_active'
+        'link',
+        'position',
+        'open_new_tab',
+        'is_active',
+        'sort_order',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean'
+        'is_active'    => 'boolean',
+        'open_new_tab' => 'boolean',
     ];
 
     public function getImageUrlAttribute(): string

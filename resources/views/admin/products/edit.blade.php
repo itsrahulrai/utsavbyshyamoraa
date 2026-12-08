@@ -93,6 +93,93 @@
                 </div>
             </div>
 
+            {{-- Variants --}}
+            <div class="form-card mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <h6 class="fw-700 mb-0">Product Variants</h6>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="add-variant-btn">
+                        <i class="bi bi-plus-lg me-1"></i>Add Variant
+                    </button>
+                </div>
+                <p class="text-muted mb-3" id="variants-empty-hint" style="font-size:.82rem;{{ isset($product) && $product->allVariants->count() ? 'display:none;' : '' }}">
+                    Add variants for jewelry options like Metal, Purity, Color, Size or Gemstone (e.g. "18K Rose Gold / Size 7").
+                    Each variant can have its own SKU, price, stock and image. Leave empty if this product has no variants.
+                </p>
+                <div id="variants-container">
+                    @isset($product)
+                        @foreach($product->allVariants as $v)
+                        <div class="variant-row border rounded-3 p-3 mb-3" data-variant-index="{{ $loop->index }}" data-variant-id="{{ $v->id }}">
+                            <input type="hidden" name="variants[{{ $loop->index }}][id]" value="{{ $v->id }}">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">SKU</label>
+                                    <input type="text" name="variants[{{ $loop->index }}][sku]" class="form-control form-control-sm" value="{{ $v->sku }}">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Metal</label>
+                                    <input type="text" name="variants[{{ $loop->index }}][metal]" class="form-control form-control-sm" value="{{ $v->metal }}" placeholder="e.g. Gold">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Purity</label>
+                                    <input type="text" name="variants[{{ $loop->index }}][purity]" class="form-control form-control-sm" value="{{ $v->purity }}" placeholder="e.g. 18K">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Color Name</label>
+                                    <input type="text" name="variants[{{ $loop->index }}][color]" class="form-control form-control-sm" value="{{ $v->color }}" placeholder="e.g. Rose Gold">
+                                </div>
+                                <div class="col-4 col-md-1">
+                                    <label class="form-label" style="font-size:.75rem;">Hex</label>
+                                    <input type="color" name="variants[{{ $loop->index }}][color_hex]" class="form-control form-control-sm form-control-color w-100" value="{{ $v->color_hex ?: '#cccccc' }}">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Size</label>
+                                    <input type="text" name="variants[{{ $loop->index }}][size]" class="form-control form-control-sm" value="{{ $v->size }}" placeholder="e.g. 7">
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-end mt-1">
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Gemstone</label>
+                                    <input type="text" name="variants[{{ $loop->index }}][gemstone]" class="form-control form-control-sm" value="{{ $v->gemstone }}" placeholder="e.g. Ruby">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Price Override (₹)</label>
+                                    <input type="number" step="0.01" min="0" name="variants[{{ $loop->index }}][price]" class="form-control form-control-sm" value="{{ $v->price }}">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Sale Price (₹)</label>
+                                    <input type="number" step="0.01" min="0" name="variants[{{ $loop->index }}][sale_price]" class="form-control form-control-sm" value="{{ $v->sale_price }}">
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label" style="font-size:.75rem;">Stock</label>
+                                    <input type="number" min="0" name="variants[{{ $loop->index }}][stock]" class="form-control form-control-sm" value="{{ $v->stock }}">
+                                </div>
+                                <div class="col-8 col-md-3">
+                                    <label class="form-label" style="font-size:.75rem;">Variant Image</label>
+                                    <input type="file" name="variant_images[{{ $loop->index }}]" class="form-control form-control-sm" accept="image/*">
+                                </div>
+                                <div class="col-4 col-md-1 text-center">
+                                    @if($v->image)
+                                    <img src="{{ $v->image_url }}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;">
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" name="variants[{{ $loop->index }}][is_active]" value="1"
+                                           {{ $v->is_active ? 'checked' : '' }} id="variant-active-{{ $loop->index }}">
+                                    <label class="form-check-label" for="variant-active-{{ $loop->index }}" style="font-size:.8rem;">Active</label>
+                                </div>
+                                <button type="button" class="btn btn-outline-danger btn-sm remove-variant-btn">
+                                    <i class="bi bi-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                        @endforeach
+                    @endisset
+                </div>
+                <input type="hidden" name="deleted_variants" id="deleted-variants-input" value="">
+            </div>
+
             {{-- SEO --}}
             <div class="form-card mb-4">
                 <h6 class="fw-700 mb-3 pb-2 border-bottom">SEO Settings</h6>
@@ -126,6 +213,7 @@
                         <option value="draft" {{ old('status', $product->status ?? '') === 'draft' ? 'selected' : '' }}>Draft</option>
                     </select>
                 </div>
+
                 <div class="d-flex flex-column gap-2">
                     @foreach(['is_featured'=>'Featured Product','is_trending'=>'Trending','is_new_arrival'=>'New Arrival','is_best_seller'=>'Best Seller','is_on_sale'=>'On Sale'] as $field => $label)
                     <div class="form-check form-switch">
@@ -135,6 +223,7 @@
                     </div>
                     @endforeach
                 </div>
+                
             </div>
 
             {{-- Category --}}
@@ -234,6 +323,101 @@ $(document).on('click', '.delete-image', function() {
     const btn = $(this);
     $.ajax({ url: btn.data('url'), method: 'DELETE' })
         .done(() => btn.closest('.position-relative').remove());
+});
+
+// ---- Product Variants ----
+let variantIndex = {{ isset($product) ? $product->allVariants->count() : 0 }};
+
+function addVariantRow() {
+    const idx = variantIndex++;
+    const row = `
+    <div class="variant-row border rounded-3 p-3 mb-3" data-variant-index="${idx}">
+        <div class="row g-2 align-items-end">
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">SKU</label>
+                <input type="text" name="variants[${idx}][sku]" class="form-control form-control-sm" placeholder="Auto-generated">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Metal</label>
+                <input type="text" name="variants[${idx}][metal]" class="form-control form-control-sm" placeholder="e.g. Gold">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Purity</label>
+                <input type="text" name="variants[${idx}][purity]" class="form-control form-control-sm" placeholder="e.g. 18K">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Color Name</label>
+                <input type="text" name="variants[${idx}][color]" class="form-control form-control-sm" placeholder="e.g. Rose Gold">
+            </div>
+            <div class="col-4 col-md-1">
+                <label class="form-label" style="font-size:.75rem;">Hex</label>
+                <input type="color" name="variants[${idx}][color_hex]" class="form-control form-control-sm form-control-color w-100" value="#cccccc">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Size</label>
+                <input type="text" name="variants[${idx}][size]" class="form-control form-control-sm" placeholder="e.g. 7">
+            </div>
+        </div>
+        <div class="row g-2 align-items-end mt-1">
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Gemstone</label>
+                <input type="text" name="variants[${idx}][gemstone]" class="form-control form-control-sm" placeholder="e.g. Ruby">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Price Override (₹)</label>
+                <input type="number" step="0.01" min="0" name="variants[${idx}][price]" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Sale Price (₹)</label>
+                <input type="number" step="0.01" min="0" name="variants[${idx}][sale_price]" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" style="font-size:.75rem;">Stock</label>
+                <input type="number" min="0" name="variants[${idx}][stock]" class="form-control form-control-sm" value="0">
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" style="font-size:.75rem;">Variant Image</label>
+                <input type="file" name="variant_images[${idx}]" class="form-control form-control-sm" accept="image/*">
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" name="variants[${idx}][is_active]" value="1" checked id="variant-active-${idx}">
+                <label class="form-check-label" for="variant-active-${idx}" style="font-size:.8rem;">Active</label>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm remove-variant-btn">
+                <i class="bi bi-trash"></i> Remove
+            </button>
+        </div>
+    </div>`;
+    $('#variants-container').append(row);
+    $('#variants-empty-hint').hide();
+}
+
+$('#add-variant-btn').on('click', addVariantRow);
+
+$(document).on('click', '.remove-variant-btn', function() {
+    const $row  = $(this).closest('.variant-row');
+    const varId = $row.data('variant-id');
+
+    if (varId) {
+        if (!confirm('Delete this variant permanently?')) return;
+        $.ajax({
+            url: '{{ url("admin/products/variants") }}/' + varId,
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+        }).done(function() {
+            $row.remove();
+            if ($('#variants-container .variant-row').length === 0) {
+                $('#variants-empty-hint').show();
+            }
+        });
+    } else {
+        $row.remove();
+        if ($('#variants-container .variant-row').length === 0) {
+            $('#variants-empty-hint').show();
+        }
+    }
 });
 </script>
 

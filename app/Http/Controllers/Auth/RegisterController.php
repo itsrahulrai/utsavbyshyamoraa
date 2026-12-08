@@ -18,17 +18,26 @@ class RegisterController extends Controller
     }
 
     public function register(Request $request) {
+        $request->merge([
+            'phone' => trim((string) $request->input('phone')),
+        ]);
+
         $data = $request->validate([
-            'name'     => 'required|string|max:100',
-            'email'    => 'required|email|unique:users',
-            'phone'    => 'required|string|max:15|unique:users',
+            'phone'    => 'required|string|min:10|max:15|unique:users,phone',
             'password' => 'required|min:8|confirmed',
         ]);
 
         $user = User::create($data);
         event(new Registered($user));
+
+        $oldSessionId      = $request->session()->getId();
+        $hadGuestCartItems = $this->cartService->hasGuestItems($oldSessionId);
+
         Auth::login($user);
-        $this->cartService->mergeTo($user->id);
-        return redirect()->route('home')->with('success', 'Welcome to Gastro Wellness!');
+        $request->session()->regenerate();
+        $this->cartService->mergeTo($user->id, $oldSessionId);
+
+        return redirect($hadGuestCartItems ? route('cart.index') : route('home'))
+            ->with('success', 'Welcome to Utsavbyshyamoraa');
     }
 }

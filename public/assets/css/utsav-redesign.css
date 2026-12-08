@@ -1,0 +1,2198 @@
+/* ============================================================
+   UTSAV BY SHYAMORAA — PREMIUM JEWELLERY DESIGN SYSTEM
+   Sharp, clean, editorial cream / beige / warm espresso theme
+   ============================================================ */
+
+:root {
+    --utsav-espresso: #4A2E0B;
+    --utsav-espresso-dark: #2C1A05;
+    --utsav-gold: #A87110;
+    --utsav-gold-light: #C8963E;
+    --utsav-cream: #FCF9F4;
+    --utsav-beige: #F4ECE0;
+    --utsav-border: #E8DDD0;
+    --utsav-ink: #1E1710;
+    --utsav-muted: #6E6254;
+
+    /* Override legacy variables consistently */
+    --kkt-primary: #4A2E0B;
+    --kkt-secondary: #A87110;
+    --kkt-accent: #C8963E;
+    --kkt-gold: #C8963E;
+    --kkt-bg: #FCF9F4;
+    --kkt-card: #FFFFFF;
+    --kkt-light: #F4ECE0;
+    --kkt-dark: #1E1710;
+    --kkt-text: #4B3E30;
+    --kkt-muted: #7B6E5E;
+    --kkt-border: #E8DDD0;
+    --kkt-green: #4A2E0B;
+    --kkt-green-dark: #A87110;
+    --kkt-navy: #1E1710;
+    --kkt-footer: #211408;
+    --kkt-gradient: linear-gradient(135deg, #4A2E0B 0%, #6D4616 100%);
+    --kkt-shadow: 0 12px 32px rgba(74, 46, 11, 0.08);
+    --kkt-radius: 16px;
+    --kkt-radius-sm: 12px;
+}
+
+/* Typography: Crisp Modern Plus Jakarta Sans Everywhere */
+body, p, a, li, span, div, input, button, select, textarea, label,
+h1, h2, h3, h4, h5, h6,
+.category-main-title, .login-title, .about-title,
+.utsav-section-heading, .utsav-heading-gold,
+.utsav-editorial-title, .utsav-blog-title {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+i.bi, .bi::before, [class^="bi-"]::before, [class*=" bi-"]::before {
+    font-family: bootstrap-icons !important;
+}
+
+h1, h2, h3, .category-main-title, .login-title, .about-title {
+    letter-spacing: -0.02em;
+    color: var(--utsav-ink);
+}
+
+body {
+    background: #FFFFFF;
+    color: var(--utsav-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   SINGLE SHARP LUXURY TOPBAR & 3-TIER HEADER
+   ============================================================ */
+.premium-topbar {
+    background: linear-gradient(90deg, #2D1805 0%, #4A2E0B 50%, #2D1805 100%) !important;
+    border-bottom: 1px solid rgba(213, 185, 139, 0.28) !important;
+    padding: 6px 0 !important;
+    min-height: 36px !important;
+}
+
+.premium-topbar .topbar-center {
+    color: #FCF9F4 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em;
+}
+
+.premium-topbar .topbar-gift-icon {
+    color: #E8C680;
+    font-size: 12px;
+}
+
+.premium-topbar .topbar-offer-link {
+    color: #FCF9F4;
+    text-decoration: none;
+}
+
+.premium-topbar .topbar-offer-link:hover {
+    color: #F3D9A4;
+}
+
+.premium-topbar .topbar-right {
+    gap: 8px !important;
+}
+
+.premium-topbar .topbar-right a {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(232, 198, 128, 0.25);
+    color: #F7EBDA !important;
+    font-size: 11.5px !important;
+    transition: all 0.2s ease;
+}
+
+.premium-topbar .topbar-right a:hover {
+    background: #E8C680 !important;
+    border-color: #E8C680;
+    color: #2D1805 !important;
+    transform: translateY(-1px);
+}
+
+.premium-topbar .topbar-left a {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em;
+    color: #F7EBDA !important;
+    gap: 6px !important;
+}
+
+.premium-topbar .topbar-left a:hover {
+    color: #E8C680 !important;
+}
+
+.premium-topbar .topbar-left i {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(232, 198, 128, 0.25);
+    color: #E8C680 !important;
+    font-size: 10px !important;
+}
+
+@media (max-width: 575.98px) {
+    .premium-topbar .topbar-center {
+        font-size: 11px !important;
+        letter-spacing: 0.02em;
+    }
+}
+
+.utsav-header-wrapper {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 1035;
+    box-shadow: 0 6px 24px rgba(74, 46, 11, 0.055);
+}
+
+.utsav-header-main {
+    padding: 8px 0;
+    background: transparent;
+}
+
+/* Brand Lockup (Compact Luxury Couture Finish) */
+.utsav-brand-lockup {
+    text-decoration: none;
+    gap: 11px;
+    transition: opacity 0.2s ease;
+}
+
+.utsav-brand-lockup:hover .utsav-brand-crest {
+    transform: scale(1.03);
+    border-color: #A87110;
+}
+
+.utsav-brand-crest {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    padding: 2px;
+    background: #FFFFFF;
+    border: 1.5px solid #D5B98B;
+    box-shadow: 0 3px 12px rgba(74, 46, 11, 0.12);
+    flex-shrink: 0;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.utsav-brand-sep {
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(180deg, transparent, #CFAF7A, transparent);
+    flex-shrink: 0;
+}
+
+.utsav-brand-text {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    line-height: 1;
+}
+
+.utsav-brand-name {
+    font-family: 'Cormorant Garamond', Georgia, serif !important;
+    font-size: 1.72rem;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    background: linear-gradient(135deg, #2C1804 0%, #57350A 55%, #A87110 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.utsav-brand-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: #9A6610;
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+.utsav-brand-sub::before,
+.utsav-brand-sub::after {
+    content: "";
+    width: 10px;
+    height: 1px;
+    background: #CFAF7A;
+    display: inline-block;
+}
+
+/* Ultra-Sharp Pill Search Bar */
+.utsav-search-form {
+    position: relative;
+    max-width: 560px;
+}
+
+.utsav-search-box {
+    display: flex;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #DFD2BE;
+    border-radius: 999px;
+    padding: 4px 5px 4px 18px;
+    height: 44px;
+    box-shadow: 0 2px 10px rgba(74, 46, 11, 0.04);
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.utsav-search-box:hover {
+    border-color: #C9B28E;
+}
+
+.utsav-search-box:focus-within {
+    background: #FFFFFF;
+    border-color: var(--utsav-gold);
+    box-shadow: 0 0 0 3px rgba(168, 113, 16, 0.12), 0 6px 18px rgba(74, 46, 11, 0.07);
+}
+
+.utsav-search-icon {
+    color: var(--utsav-gold);
+    font-size: 1rem;
+    margin-right: 10px;
+}
+
+.utsav-search-input {
+    border: 0;
+    background: transparent;
+    width: 100%;
+    outline: none;
+    font-size: 0.88rem;
+    color: var(--utsav-ink);
+}
+
+.utsav-search-input::placeholder {
+    color: #8C7E6D;
+}
+
+.utsav-search-submit {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(135deg, #4A2E0B, #8B5D16);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.92rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.utsav-search-submit:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(74, 46, 11, 0.24);
+}
+
+.utsav-search-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: #FFFFFF;
+    border: 1px solid var(--utsav-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(74, 46, 11, 0.14);
+    z-index: 1060;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.utsav-search-dropdown .search-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--utsav-ink);
+}
+
+.utsav-search-dropdown .search-item:hover {
+    background: var(--utsav-cream);
+}
+
+.utsav-search-dropdown .search-item img {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* Uniform Luxury Right Action Items */
+.utsav-action-item {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-decoration: none;
+    color: var(--utsav-espresso);
+    cursor: pointer;
+}
+
+.utsav-action-item.dropdown-toggle::after {
+    display: none !important;
+}
+
+.utsav-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #EDE3D5;
+    background: #FCF9F4;
+    color: var(--utsav-espresso);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.08rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.utsav-action-item:hover .utsav-icon-btn,
+.utsav-icon-btn:hover {
+    background: #4A2E0B;
+    border-color: #4A2E0B;
+    color: #FCF9F4;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(74, 46, 11, 0.18);
+}
+
+.utsav-action-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #5C4A35;
+}
+
+.utsav-action-item:hover .utsav-action-label {
+    color: var(--utsav-gold);
+}
+
+.utsav-header-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    line-height: 17px;
+    text-align: center;
+    border: 2px solid #FFFFFF;
+}
+
+/* Tier 3: Category Navigation Row */
+.utsav-nav-row {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FDFBF7 100%);
+    border-top: 1px solid #F0E7DA;
+    border-bottom: 1px solid var(--utsav-border);
+}
+
+.utsav-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+}
+
+.utsav-nav-item {
+    position: relative;
+}
+
+.utsav-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 11px 2px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #2C1E10;
+    text-decoration: none;
+    letter-spacing: 0.015em;
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.utsav-nav-link-muted {
+    font-weight: 600;
+    color: #2C1E10;
+}
+
+.utsav-nav-caret {
+    font-size: 0.62rem;
+    color: #A87110;
+    transition: transform 0.2s ease;
+}
+
+.utsav-nav-item.has-sub:hover .utsav-nav-caret {
+    transform: rotate(180deg);
+}
+
+.utsav-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #4A2E0B, #C8963E);
+    transform: scaleX(0);
+    transition: transform 0.22s ease;
+}
+
+.utsav-nav-item:hover > .utsav-nav-link,
+.utsav-nav-link:hover {
+    color: var(--utsav-gold);
+}
+
+.utsav-nav-item:hover > .utsav-nav-link::after {
+    transform: scaleX(1);
+}
+
+.utsav-nav-divider {
+    width: 1px;
+    height: 16px;
+    background: #DFD2BE;
+    margin: 0 2px;
+}
+
+.utsav-cat-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 285px;
+    background: #FCF9F4;
+    border: 1px solid var(--utsav-border);
+    border-top: 2px solid var(--utsav-gold);
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 20px 42px rgba(74, 46, 11, 0.14);
+    padding: 16px 18px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    z-index: 1055;
+    pointer-events: none;
+}
+
+.utsav-cat-dropdown.is-wide {
+    min-width: 410px;
+}
+
+.utsav-cat-dd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #E7D9C3;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #4A2E0B;
+}
+
+.utsav-cat-dd-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #DFCCA9;
+    background: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    color: #4A2E0B;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.utsav-cat-dd-head a:hover {
+    background: #4A2E0B;
+    border-color: #4A2E0B;
+    color: #FFFFFF;
+}
+
+.utsav-mega-sublist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.utsav-mega-sublist.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+}
+
+.utsav-mega-sublink {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: #4b3820;
+    text-decoration: none;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.utsav-mega-sublink:hover {
+    background: #f3eadc;
+    color: #573701;
+    transform: translateX(4px);
+}
+
+.utsav-mega-subthumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #e2d2b8;
+    flex-shrink: 0;
+}
+
+.utsav-mega-subdot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #c49a5c;
+    flex-shrink: 0;
+}
+
+.utsav-nav-item.has-sub:hover > .utsav-cat-dropdown,
+.utsav-nav-item.has-sub:focus-within > .utsav-cat-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* Mobile Category Accordion */
+.mobile-cat-accordion .mobile-cat-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 10px 0;
+    font-weight: 600;
+    color: #2C1E10;
+    text-align: left;
+}
+
+.mobile-cat-panel {
+    background: #faf6ef;
+    border-radius: 12px;
+    padding: 6px 12px;
+    margin-bottom: 8px;
+}
+
+.mobile-cat-row {
+    border-bottom: 1px solid #ede2d0;
+}
+
+.mobile-cat-row:last-child {
+    border-bottom: 0;
+}
+
+.mobile-cat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+}
+
+.mobile-cat-link {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #573701;
+    text-decoration: none;
+}
+
+.mobile-sub-toggle {
+    background: #efe3cf;
+    color: #573701;
+    border: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-sub-list {
+    padding: 0 0 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mobile-sub-link {
+    font-size: 0.84rem;
+    color: #5c462b;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+}
+
+.cart-badge {
+    background: var(--utsav-gold) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+}
+
+/* ============================================================
+   BUTTONS & FORMS (Sharp Brand Palette)
+   ============================================================ */
+.btn-primary {
+    background: linear-gradient(135deg, #4A2E0B, #7A5114) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 16px rgba(74, 46, 11, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #352007, #573701) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(74, 46, 11, 0.22);
+}
+
+.btn-outline-pink {
+    color: var(--utsav-espresso) !important;
+    border: 1.5px solid var(--utsav-espresso) !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-outline-pink:hover {
+    background: var(--utsav-espresso) !important;
+    color: #fff !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--utsav-gold) !important;
+    box-shadow: 0 0 0 3px rgba(168, 113, 16, 0.14) !important;
+}
+
+/* ============================================================
+   SECTION HEADINGS, HERO CONTROLS & CATEGORY CARDS
+   ============================================================ */
+.section-header {
+    margin-bottom: 2.4rem !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.category-mini-title {
+    display: inline-block !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    background: #4A2E0B !important;
+    color: #F7E1B5 !important;
+    padding: 5px 15px !important;
+    border-radius: 999px !important;
+    margin-bottom: 10px !important;
+    box-shadow: 0 4px 12px rgba(74, 46, 11, 0.14);
+}
+
+.category-main-title {
+    font-size: clamp(1.95rem, 3.2vw, 2.65rem) !important;
+    font-weight: 700 !important;
+    color: var(--utsav-ink) !important;
+    margin: 0 auto 12px !important;
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding-bottom: 10px;
+}
+
+/* Luminous Silk-Cream Showcase Surfaces (Exact Reference Aesthetic) */
+.utsav-showcase-band {
+    border-top: 1px solid #F3E9DA;
+    border-bottom: 1px solid #F3E9DA;
+    position: relative;
+    overflow: hidden;
+}
+
+.utsav-band-silk {
+    background-color: #FCF7F0;
+    background-image:
+        radial-gradient(ellipse 65% 55% at 12% 15%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(ellipse 60% 70% at 88% 85%, rgba(244, 224, 196, 0.65) 0%, rgba(244, 224, 196, 0) 68%),
+        linear-gradient(125deg, #FDF6EC 0%, #FFFBF5 48%, #F8ECDC 100%);
+}
+
+.utsav-band-ivory {
+    background: #342107;
+    border-top: 1px solid rgba(212, 164, 76, 0.28);
+    border-bottom: 1px solid rgba(212, 164, 76, 0.28);
+}
+
+.utsav-band-ivory .utsav-eyebrow {
+    color: #E8C680;
+}
+
+.utsav-band-ivory .utsav-eyebrow::before {
+    background: #E8C680;
+}
+
+.utsav-band-ivory .utsav-section-heading {
+    color: #FFFFFF !important;
+}
+
+.utsav-band-ivory .utsav-heading-gold {
+    color: #E8C680 !important;
+}
+
+.utsav-band-ivory .utsav-section-sub {
+    color: rgba(252, 249, 244, 0.78);
+}
+
+.utsav-band-ivory .utsav-view-all-link {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(232, 198, 128, 0.55);
+    color: #F7E1B5;
+}
+
+.utsav-band-ivory .utsav-view-all-link:hover {
+    background: #E8C680;
+    border-color: #E8C680;
+    color: #1F1206;
+}
+
+.utsav-band-ivory .utsav-jewel-card.product-card {
+    border-color: rgba(232, 198, 128, 0.22) !important;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.34) !important;
+}
+
+.utsav-band-ivory .utsav-jewel-card.product-card:hover {
+    border-color: #E8C680 !important;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.46) !important;
+}
+
+/* Best Sellers: Pure White Background */
+.utsav-band-bestseller {
+    background: #ffffff;
+    border-top: 1px solid #EFEAE2;
+    border-bottom: 1px solid #EFEAE2;
+}
+
+/* Showroom Editorial Section Header Bar (Two-Tone Heading + Pill View All) */
+.utsav-section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 0;
+    margin-bottom: 26px;
+    border-bottom: 0;
+    flex-wrap: wrap;
+}
+
+.utsav-section-bar-left {
+    max-width: 560px;
+}
+
+.utsav-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #5C4B38;
+    margin-bottom: 6px;
+}
+
+.utsav-eyebrow::before {
+    content: "";
+    width: 26px;
+    height: 1.5px;
+    background: #B8873B;
+    display: inline-block;
+}
+
+.utsav-section-heading {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: clamp(1.75rem, 2.8vw, 2.25rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    color: #1B2330 !important;
+    line-height: 1.18;
+    margin: 0 0 8px !important;
+}
+
+.utsav-heading-gold {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    color: #9E6E24 !important;
+}
+
+.utsav-section-sub {
+    font-size: 0.88rem;
+    color: #6B6258;
+    margin: 0;
+    line-height: 1.55;
+}
+
+.utsav-view-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: 1px solid #C8A267;
+    background: rgba(255, 255, 255, 0.72);
+    color: #3D2B14;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.22s ease;
+}
+
+.utsav-view-all-link:hover {
+    background: #8E5E1A;
+    border-color: #8E5E1A;
+    color: #FFFFFF;
+    gap: 11px;
+}
+
+.category-main-title::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #A87110, transparent);
+}
+
+.section-header p {
+    font-size: 0.93rem !important;
+    color: var(--utsav-muted) !important;
+    max-width: 660px;
+    margin: 8px auto 0;
+    line-height: 1.65;
+}
+
+/* Hero Carousel Controls */
+#heroCarousel .carousel-control-prev,
+#heroCarousel .carousel-control-next {
+    width: 44px;
+    height: 44px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #E8DDD0;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.25s ease, background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 6px 18px rgba(74, 46, 11, 0.12);
+}
+
+#heroCarousel .carousel-control-prev { left: 18px; }
+#heroCarousel .carousel-control-next { right: 18px; }
+
+#heroCarousel:hover .carousel-control-prev,
+#heroCarousel:hover .carousel-control-next {
+    opacity: 1;
+}
+
+#heroCarousel .carousel-control-prev-icon,
+#heroCarousel .carousel-control-next-icon {
+    filter: invert(18%) sepia(42%) saturate(1200%) hue-rotate(12deg) brightness(80%);
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.cat-nav-btn {
+    background: #FFFFFF !important;
+    border: 1px solid #E5D9C7 !important;
+    color: #4A2E0B !important;
+    box-shadow: 0 6px 16px rgba(74, 46, 11, 0.08) !important;
+    transition: all 0.2s ease !important;
+}
+
+.cat-nav-btn:hover {
+    background: #4A2E0B !important;
+    border-color: #4A2E0B !important;
+    color: #FFFFFF !important;
+}
+
+.cat-slide-section {
+    background: #FFFFFF;
+    padding: 26px 0 20px;
+}
+
+.utsav-cat-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 14px;
+    padding: 12px 4px 18px;
+    max-width: 1360px;
+    margin: 0 auto;
+}
+
+.utsav-cat-cell {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+@media (max-width: 991.98px) {
+    .utsav-cat-grid {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 12px;
+        padding: 10px 4px 16px;
+    }
+    .utsav-cat-grid::-webkit-scrollbar {
+        display: none;
+    }
+    .utsav-cat-cell {
+        flex: 0 0 138px;
+    }
+}
+
+.cat-arch-card {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1px solid #DFC89B;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(42, 26, 8, 0.12), 0 2px 5px rgba(42, 26, 8, 0.06);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    height: 100%;
+}
+
+.cat-arch-card:hover {
+    transform: translateY(-4px);
+    border-color: #B98324;
+    box-shadow: 0 14px 28px rgba(42, 26, 8, 0.18), 0 4px 10px rgba(42, 26, 8, 0.08);
+}
+
+.cat-arch-img {
+    width: 100%;
+    aspect-ratio: 5 / 5.8;
+    overflow: hidden;
+    background: #FAF6F0;
+}
+
+.cat-arch-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-arch-card:hover .cat-arch-img img {
+    transform: scale(1.06);
+}
+
+.cat-arch-body {
+    position: relative;
+    z-index: 2;
+    margin-top: 0;
+    padding: 10px 6px;
+    min-height: 44px;
+    text-align: center;
+    background: linear-gradient(180deg, #FFFDF9 0%, #FBF3E4 100%);
+    border-top: 1px solid rgba(74, 46, 11, 0.08);
+    border-radius: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.cat-arch-title {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 0.87rem !important;
+    font-weight: 700 !important;
+    color: #1F1408 !important;
+    margin: 0 !important;
+    line-height: 1.22;
+    letter-spacing: 0.015em;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Distinct Sharp Light Luxury Pastel Backgrounds */
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+1) .cat-arch-card { border-color: #DFC79A; }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+1) .cat-arch-body { background: linear-gradient(180deg, #FCF3E3 0%, #F5E4C5 100%); }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+1) .cat-arch-title { color: #3A2306 !important; }
+
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+2) .cat-arch-card { border-color: #E4C0C2; }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+2) .cat-arch-body { background: linear-gradient(180deg, #FDF0F1 0%, #F6DCDF 100%); }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+2) .cat-arch-title { color: #541B22 !important; }
+
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+3) .cat-arch-card { border-color: #BBD8C7; }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+3) .cat-arch-body { background: linear-gradient(180deg, #EEF8F2 0%, #DCEEE4 100%); }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+3) .cat-arch-title { color: #153D29 !important; }
+
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+4) .cat-arch-card { border-color: #D2C1E6; }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+4) .cat-arch-body { background: linear-gradient(180deg, #F6F0FC 0%, #E8DCF5 100%); }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+4) .cat-arch-title { color: #331B52 !important; }
+
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+5) .cat-arch-card { border-color: #E8C5A6; }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+5) .cat-arch-body { background: linear-gradient(180deg, #FDF2E8 0%, #F8E0CA 100%); }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+5) .cat-arch-title { color: #4F2807 !important; }
+
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+6) .cat-arch-card { border-color: #B8D5E6; }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+6) .cat-arch-body { background: linear-gradient(180deg, #EDF6FC 0%, #D9EAF5 100%); }
+.utsav-cat-grid .utsav-cat-cell:nth-child(6n+6) .cat-arch-title { color: #13374B !important; }
+
+.cat-arch-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #A06D14;
+    letter-spacing: 0.02em;
+    transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.cat-arch-card:hover .cat-arch-cta {
+    gap: 7px;
+    color: #4A2E0B;
+}
+
+@media (max-width: 575.98px) {
+    .cat-arch-card {
+        border-radius: 8px;
+    }
+    .cat-arch-body {
+        padding: 12px 6px 11px;
+        margin-top: -12px;
+    }
+    .cat-arch-title {
+        font-size: 0.98rem !important;
+    }
+    .cat-arch-cta {
+        font-size: 0.65rem;
+    }
+}
+
+/* ============================================================
+   PRODUCT CARDS (Flagship Modern Luxury Jewellery Card)
+   ============================================================ */
+.utsav-jewel-card.product-card {
+    border: 1px solid rgba(226, 210, 182, 0.55) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 12px 30px rgba(74, 46, 11, 0.08), 0 2px 6px rgba(74, 46, 11, 0.04) !important;
+    background: #FFFFFF !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
+
+.utsav-jewel-card.product-card::before {
+    display: none !important;
+}
+
+.utsav-jewel-card.product-card:hover {
+    transform: translateY(-5px) !important;
+    border-color: #D4B073 !important;
+    box-shadow: 0 18px 38px rgba(74, 46, 11, 0.13), 0 4px 10px rgba(74, 46, 11, 0.06) !important;
+}
+
+.utsav-jewel-card .card-img-wrapper {
+    aspect-ratio: 1 / 1 !important;
+    background: #FAF6F0 !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.utsav-jewel-card .card-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.utsav-jewel-card:hover .card-img-wrapper img {
+    transform: scale(1.06) !important;
+}
+
+.utsav-card-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    z-index: 4;
+}
+
+.utsav-wish-btn,
+.utsav-qv-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #E8DDD0;
+    color: #4A2E0B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(45, 27, 6, 0.12);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.utsav-qv-btn {
+    opacity: 0;
+    transform: translateY(4px);
+}
+
+.utsav-jewel-card:hover .utsav-qv-btn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.utsav-wish-btn:hover,
+.utsav-qv-btn:hover {
+    background: #4A2E0B;
+    border-color: #4A2E0B;
+    color: #FFFFFF;
+}
+
+.utsav-wish-btn.wishlisted {
+    background: #C9304B;
+    border-color: #C9304B;
+    color: #FFFFFF;
+}
+
+.utsav-jewel-body {
+    padding: 13px 14px 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.utsav-jewel-card:hover .utsav-jewel-body {
+    transform: none !important;
+}
+
+.utsav-jewel-cat {
+    font-size: 0.66rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase;
+    color: #C29144 !important;
+    margin-bottom: 3px !important;
+}
+
+.utsav-rating-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    margin-bottom: 4px;
+}
+
+.utsav-rating-inline i {
+    color: #E0A93C;
+    font-size: 0.74rem;
+}
+
+.utsav-rating-val {
+    font-weight: 700;
+    color: #1D2430;
+}
+
+.utsav-rating-cnt {
+    color: #8C857D;
+    font-weight: 400;
+}
+
+.utsav-jewel-title {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    color: #1B2330 !important;
+    line-height: 1.35 !important;
+    min-height: 1.35em;
+    margin-bottom: 4px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.utsav-jewel-title:hover {
+    color: #9E6E24 !important;
+}
+
+.utsav-price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.utsav-price-row .price-current {
+    font-size: 1.04rem !important;
+    font-weight: 800 !important;
+    color: #1B2330 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.utsav-price-row .price-original {
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    color: #9A938C !important;
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+}
+
+.utsav-bag-cta {
+    width: 100%;
+    height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #986620 0%, #825314 100%);
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: 0 5px 14px rgba(130, 83, 20, 0.22);
+    transition: all 0.22s ease;
+    cursor: pointer;
+}
+
+.utsav-bag-cta:hover {
+    background: linear-gradient(135deg, #7B4E12 0%, #5C390A 100%);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(92, 57, 10, 0.30);
+}
+
+.utsav-bag-cta.is-soldout {
+    border-color: #DDD5CA;
+    background: #F7F4F0;
+    color: #9E9285;
+    cursor: not-allowed;
+}
+
+.utsav-bag-count {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #A87110;
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 19px;
+    text-align: center;
+}
+
+.utsav-bag-cta:hover .utsav-bag-count {
+    background: #F3D9A4;
+    color: #2B1805;
+}
+
+@media (max-width: 575.98px) {
+    .utsav-jewel-body {
+        padding: 10px 10px 12px !important;
+    }
+    .utsav-jewel-title {
+        font-size: 0.82rem !important;
+    }
+    .utsav-price-row .price-current {
+        font-size: 0.94rem !important;
+    }
+    .utsav-bag-cta {
+        height: 34px;
+        font-size: 0.72rem;
+    }
+    .utsav-wish-btn,
+    .utsav-qv-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+}
+
+.badge-pill {
+    font-size: 0.64rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+    padding: 4px 9px !important;
+    border-radius: 5px !important;
+}
+
+.badge-new {
+    background: #3D2408 !important;
+    color: #F9E5BC !important;
+}
+
+.badge-discount {
+    background: #A87110 !important;
+    color: #fff !important;
+}
+
+/* ============================================================
+   BREADCRUMB, FOOTER & AUTH CARDS
+   ============================================================ */
+.breadcrumb-kkt {
+    background: var(--utsav-cream) !important;
+    border-bottom: 1px solid var(--utsav-border) !important;
+    padding: 12px 0 !important;
+}
+
+.breadcrumb-kkt .breadcrumb-item a {
+    color: var(--utsav-muted) !important;
+    text-decoration: none;
+}
+
+.breadcrumb-kkt .breadcrumb-item.active {
+    color: var(--utsav-espresso) !important;
+    font-weight: 600;
+}
+
+.gw-trust {
+    background: #FAF5EE !important;
+    border-top: 1px solid var(--utsav-border) !important;
+    border-bottom: 1px solid var(--utsav-border) !important;
+    color: var(--utsav-espresso) !important;
+}
+
+.gw-trust-item i {
+    color: var(--utsav-gold) !important;
+}
+
+.gw-footer {
+    background: #211408 !important;
+    color: #E7DCCB !important;
+}
+
+.gw-footer a {
+    color: #D7C8B4 !important;
+    transition: color 0.2s ease;
+}
+
+.gw-footer a:hover {
+    color: #E6B966 !important;
+}
+
+.login-page {
+    background: linear-gradient(180deg, #FCF9F4 0%, #F4ECE0 100%) !important;
+    padding: 48px 0 !important;
+}
+
+.login-card {
+    border: 1px solid var(--utsav-border) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 20px 44px rgba(74, 46, 11, 0.08) !important;
+}
+
+.login-btn {
+    background: linear-gradient(135deg, #4A2E0B, #8B5D16) !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   LUXURY PROMISE STRIP, EDITORIAL BANNER & BLOG CARDS
+   ============================================================ */
+.utsav-promise-strip {
+    background: #FAF6EE;
+    border-top: 1px solid #EDE3D3;
+    border-bottom: 1px solid #EDE3D3;
+    padding: 18px 0;
+}
+
+.utsav-promise-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+@media (max-width: 991.98px) {
+    .utsav-promise-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+}
+
+.utsav-promise-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+}
+
+.utsav-promise-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid #E4D4BA;
+    color: #A87110;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(74, 46, 11, 0.06);
+}
+
+.utsav-promise-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #3D2508;
+    line-height: 1.25;
+}
+
+.utsav-promise-sub {
+    font-size: 0.74rem;
+    color: #7A6B59;
+    margin-top: 2px;
+}
+
+.utsav-editorial-banner {
+    background: radial-gradient(circle at 85% 20%, rgba(200, 150, 62, 0.28), transparent 45%),
+                linear-gradient(135deg, #281605 0%, #4A2E0B 58%, #674112 100%);
+    border-radius: 22px;
+    padding: 42px 44px;
+    color: #FCF9F4;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(200, 150, 62, 0.35);
+    box-shadow: 0 22px 48px rgba(40, 22, 5, 0.16);
+}
+
+@media (max-width: 767.98px) {
+    .utsav-editorial-banner {
+        padding: 28px 22px;
+        border-radius: 18px;
+    }
+}
+
+.utsav-editorial-kicker {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #E8C680;
+    margin-bottom: 10px;
+}
+
+.utsav-editorial-title {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF !important;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.utsav-editorial-desc {
+    font-size: 0.93rem;
+    color: rgba(252, 249, 244, 0.84);
+    max-width: 600px;
+    line-height: 1.65;
+}
+
+.utsav-editorial-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 13px 24px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #F3D9A4, #D4A44C);
+    color: #281605;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.utsav-editorial-btn:hover {
+    color: #281605;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+}
+
+.utsav-blog-card {
+    background: #FFFFFF;
+    border: 1px solid #ECE2D4;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.utsav-blog-card:hover {
+    transform: translateY(-4px);
+    border-color: #C8963E;
+    box-shadow: 0 16px 32px rgba(74, 46, 11, 0.09);
+}
+
+.utsav-blog-img-wrap {
+    overflow: hidden;
+    height: 210px;
+    background: #FAF6F0;
+}
+
+.utsav-blog-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.utsav-blog-card:hover .utsav-blog-img-wrap img {
+    transform: scale(1.06);
+}
+
+.utsav-blog-date {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A87110;
+    margin-bottom: 8px;
+}
+
+.utsav-blog-title {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1E1710;
+    line-height: 1.35;
+    margin-bottom: 8px;
+}
+
+.utsav-blog-excerpt {
+    font-size: 0.85rem;
+    color: #6E6254;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.utsav-blog-more {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #4A2E0B;
+}
+
+/* =====================================================================
+   MID-PAGE PROMOTIONAL / ADS BANNER
+   ===================================================================== */
+.utsav-ads-banner-card {
+    position: relative;
+    border-radius: 0;
+    overflow: hidden;
+    border: 0;
+    background: linear-gradient(90deg, #3A210B 0%, #241305 50%, #3B220B 100%);
+    box-shadow: 0 12px 32px rgba(38, 22, 6, 0.12);
+}
+
+.utsav-ads-link {
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.utsav-ads-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s ease;
+}
+
+.utsav-ads-link:hover .utsav-ads-banner-img {
+    transform: scale(1.015);
+}
+
+.utsav-ads-nav {
+    width: 48px;
+    opacity: 1;
+}
+
+.utsav-ads-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #2B1A08;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.utsav-ads-nav:hover .utsav-ads-nav-btn {
+    background: #342107;
+    color: #F3D9A4;
+}
+
+/* Fallback Promotional Ad Banner (shown until an Ad Banner is uploaded in Admin -> Banners) */
+.utsav-ads-fallback {
+    display: block;
+    text-decoration: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(105deg, #2C1A07 0%, #4A2E0B 55%, #6B4414 100%);
+    border: 1px solid rgba(212, 164, 76, 0.45);
+    box-shadow: 0 14px 34px rgba(40, 22, 5, 0.14);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.utsav-ads-fallback:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px rgba(40, 22, 5, 0.2);
+}
+
+.utsav-ads-fallback-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 34px 40px;
+    flex-wrap: wrap;
+}
+
+.utsav-ads-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(232, 198, 128, 0.16);
+    border: 1px solid rgba(232, 198, 128, 0.4);
+    color: #F3D9A4;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.utsav-ads-title {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF !important;
+    margin: 0 0 6px;
+    line-height: 1.2;
+}
+
+.utsav-ads-sub {
+    font-size: 0.9rem;
+    color: rgba(252, 249, 244, 0.84);
+    line-height: 1.5;
+}
+
+.utsav-ads-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #F3D9A4, #D4A44C);
+    color: #281605;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .utsav-ads-banner-img {
+        max-height: none;
+    }
+
+    .utsav-ads-fallback-inner {
+        padding: 24px 20px;
+        gap: 16px;
+    }
+}
+
+/* =====================================================================
+   LUXURY BOUTIQUE FOOTER (UTSAV BY SHYAMORAA)
+   ===================================================================== */
+.utsav-footer {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #E5D9C8;
+}
+
+/* 1. Top Trust / Promise Strip */
+.utsav-ft-trust {
+    background: #FAF5EC;
+    border-top: 1px solid #EAE0CF;
+    border-bottom: 1px solid #E4D5BC;
+    padding: 22px 0;
+}
+
+.utsav-ft-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.utsav-ft-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid #EDE3D3;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.utsav-ft-trust-item:hover {
+    border-color: #C8963E;
+    transform: translateY(-2px);
+}
+
+.utsav-ft-trust-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #342107;
+    color: #F3D9A4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.utsav-ft-trust-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #241406;
+    line-height: 1.2;
+}
+
+.utsav-ft-trust-sub {
+    font-size: 0.72rem;
+    color: #7A6852;
+    margin-top: 2px;
+    line-height: 1.25;
+}
+
+/* 2. Main Dark Espresso Footer */
+.utsav-ft-main {
+    position: relative;
+    background: linear-gradient(180deg, #231407 0%, #190E04 100%);
+    padding: 56px 0 46px;
+}
+
+.utsav-ft-gold-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(212, 164, 76, 0.15) 0%, #D4A44C 50%, rgba(212, 164, 76, 0.15) 100%);
+}
+
+.utsav-ft-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr 0.95fr 0.95fr 1.25fr;
+    gap: 36px;
+    align-items: start;
+}
+
+/* Brand Column */
+.utsav-ft-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+    margin-bottom: 16px;
+}
+
+.utsav-ft-logo-box {
+    width: 58px;
+    height: 58px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid rgba(232, 198, 128, 0.55);
+    background: #FFFDF8;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    flex-shrink: 0;
+}
+
+.utsav-ft-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.utsav-ft-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.utsav-ft-brand-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #FFFFFF;
+}
+
+.utsav-ft-brand-sub {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: #E8C680;
+    margin-top: 4px;
+}
+
+.utsav-ft-desc {
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: #D2C3AE;
+    margin: 0 0 20px;
+    max-width: 310px;
+}
+
+.utsav-ft-social-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #C8A267;
+    margin-bottom: 10px;
+}
+
+.utsav-ft-social {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.utsav-ft-social a {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(232, 198, 128, 0.28);
+    color: #F3D9A4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.22s ease;
+}
+
+.utsav-ft-social a:hover {
+    background: #D4A44C;
+    border-color: #D4A44C;
+    color: #1D1106;
+    transform: translateY(-2px);
+}
+
+/* Column Headings & Links */
+.utsav-ft-heading {
+    position: relative;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #E8C680 !important;
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+}
+
+.utsav-ft-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 28px;
+    height: 2px;
+    background: #D4A44C;
+    border-radius: 2px;
+}
+
+.utsav-ft-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.utsav-ft-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.87rem;
+    font-weight: 500;
+    color: #EAE0D2;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.utsav-ft-links a::before {
+    content: "›";
+    color: #C8963E;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.utsav-ft-links a:hover {
+    color: #F3D9A4;
+    transform: translateX(3px);
+}
+
+/* Contact Card */
+.utsav-ft-contact-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(232, 198, 128, 0.18);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.utsav-ft-contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.utsav-ft-contact li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #DFD2C0;
+}
+
+.utsav-ft-cicon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(232, 198, 128, 0.14);
+    color: #E8C680;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.utsav-ft-contact a {
+    color: #F5ECE0;
+    text-decoration: none;
+    word-break: break-word;
+    transition: color 0.2s ease;
+}
+
+.utsav-ft-contact a.utsav-ft-phone {
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.utsav-ft-contact a:hover {
+    color: #E8C680;
+}
+
+.utsav-ft-wa-btn {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #E8C680, #C8963E);
+    color: #1F1206 !important;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.utsav-ft-wa-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+    color: #1F1206 !important;
+}
+
+/* 3. Bottom Copyright & Payment Bar */
+.utsav-ft-bottom {
+    background: #120A03;
+    border-top: 1px solid rgba(232, 198, 128, 0.16);
+    padding: 16px 0;
+}
+
+.utsav-ft-bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.utsav-ft-copy {
+    font-size: 0.82rem;
+    color: #C7B8A2;
+}
+
+.utsav-ft-copy strong {
+    color: #F3D9A4;
+    font-weight: 700;
+}
+
+.utsav-ft-payments {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.utsav-ft-pay-label {
+    font-size: 0.74rem;
+    color: #A99A85;
+    margin-right: 4px;
+}
+
+.utsav-ft-pay-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(232, 198, 128, 0.24);
+    color: #EAE0D2;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+/* Responsive Footer */
+@media (max-width: 1199.98px) {
+    .utsav-ft-trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .utsav-ft-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+    }
+    .utsav-ft-brand {
+        grid-column: span 3;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .utsav-ft-trust {
+        padding: 16px 0;
+    }
+    .utsav-ft-trust-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .utsav-ft-trust-item {
+        padding: 8px;
+        gap: 8px;
+    }
+    .utsav-ft-trust-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.92rem;
+    }
+    .utsav-ft-main {
+        padding: 40px 0 32px;
+    }
+    .utsav-ft-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 18px;
+    }
+    .utsav-ft-brand,
+    .utsav-ft-col:last-child {
+        grid-column: span 2;
+    }
+    .utsav-ft-bottom-inner {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+

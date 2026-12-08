@@ -24,11 +24,17 @@ class SettingsController extends Controller
 
     public function updateGeneral(Request $request)
     {
+        // Checkbox-style settings are simply absent from the request when unchecked
+        $request->merge([
+            'offer_popup_active' => $request->has('offer_popup_active') ? 1 : 0,
+        ]);
+
         foreach (
             $request->except([
                 '_token',
                 'site_logo',
-                'site_favicon'
+                'site_favicon',
+                'offer_popup_image',
             ]) as $key => $value
         ) {
 
@@ -49,6 +55,11 @@ class SettingsController extends Controller
                 'google_analytics_id'
             ])) {
                 $group = 'seo';
+            }
+
+            // Offer popup fields
+            if (str_starts_with($key, 'offer_popup_')) {
+                $group = 'offers';
             }
 
             Setting::updateOrCreate(
@@ -94,6 +105,23 @@ class SettingsController extends Controller
             );
         }
 
+        // Offer Popup Banner
+        if ($request->hasFile('offer_popup_image')) {
+
+            $path = $this->imageService->store(
+                $request->file('offer_popup_image'),
+                'settings/offers'
+            );
+
+            Setting::updateOrCreate(
+                ['key' => 'offer_popup_image'],
+                [
+                    'value' => $path,
+                    'group' => 'offers',
+                ]
+            );
+        }
+
         return back()->with(
             'success',
             'Settings updated successfully.'
@@ -119,7 +147,35 @@ public function storageLink()
     }
 }
 
-public function clearCache()
+public function offerBar()
+    {
+        $settings = Setting::pluck('value', 'key');
+        $items = json_decode($settings['offer_bar_items'] ?? '[]', true) ?: [];
+
+        return view('admin.settings.offer-bar', compact('settings', 'items'));
+    }
+
+    public function updateOfferBar(Request $request)
+    {
+        $texts = $request->input('text', []);
+        $links = $request->input('link', []);
+        $items = [];
+        foreach ($texts as $i => $t) {
+            $t = trim(strip_tags((string) $t));
+            if ($t === '') continue;
+            $items[] = ['text' => $t, 'link' => trim((string) ($links[$i] ?? ''))];
+        }
+
+        Setting::set('offer_bar_items', json_encode($items), 'offers');
+        Setting::set('offer_bar_active', $request->has('offer_bar_active') ? 1 : 0, 'offers');
+        Setting::set('offer_bar_speed', max(2, min(30, (int) $request->input('offer_bar_speed', 4))), 'offers');
+        Setting::set('offer_bar_bg', preg_match('/^#[0-9a-fA-F]{3,8}$/', (string) $request->input('offer_bar_bg')) ? $request->input('offer_bar_bg') : '#000000', 'offers');
+        Setting::set('offer_bar_color', preg_match('/^#[0-9a-fA-F]{3,8}$/', (string) $request->input('offer_bar_color')) ? $request->input('offer_bar_color') : '#ffffff', 'offers');
+
+        return back()->with('success', 'Offer bar updated successfully.');
+    }
+
+    public function clearCache()
     {
         try {
 

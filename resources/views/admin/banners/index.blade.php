@@ -33,6 +33,7 @@
                         <tr>
                             <th>#</th>
                             <th>Banner</th>
+                            <th>Position</th>
                             <th>Status</th>
                             <th width="150">Action</th>
                         </tr>
@@ -60,6 +61,18 @@
                                     <div class="text-muted small">
                                         No Image
                                     </div>
+                                @endif
+                            </td>
+
+                            <td>
+                                @if(($banner->position ?? 'hero') === 'middle')
+                                    <span class="badge bg-info text-dark">
+                                        Mid-Page Ads Banner
+                                    </span>
+                                @else
+                                    <span class="badge bg-primary">
+                                        Hero Slider
+                                    </span>
                                 @endif
                             </td>
 

@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
-@section('title', $page->meta_title ?: $page->title)
+@section('full_title', $page->meta_title ?: $page->title . ' | ' . setting('site_name', config('app.name')))
+@section('meta_description', $page->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $page->content)), 155, ''))
+@section('meta_keywords', $page->meta_keywords)
+@section('canonical', $page->canonical_url ?: url()->current())
 
 @section('content')
 

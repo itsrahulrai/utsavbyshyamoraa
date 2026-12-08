@@ -27,10 +27,15 @@ class BannerController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
+            'position'      => 'nullable|in:hero,middle',
             'image'         => 'required|image|max:4096',
             'mobile_image'  => 'nullable|image|max:4096',
+            'link'          => 'nullable|string|max:500',
+            'open_new_tab'  => 'nullable|boolean',
             'is_active'     => 'nullable|boolean',
         ]);
+
+        $data['position'] = $request->input('position', 'hero');
 
         // Desktop Image
         if ($request->hasFile('image')) {
@@ -50,8 +55,9 @@ class BannerController extends Controller
             );
         }
 
-        // Status
-        $data['is_active'] = $request->has('is_active');
+        // Status & Target
+        $data['is_active']    = $request->has('is_active');
+        $data['open_new_tab'] = $request->has('open_new_tab');
 
         Banner::create($data);
 
@@ -68,10 +74,15 @@ class BannerController extends Controller
     public function update(Request $request, Banner $banner)
     {
         $data = $request->validate([
+            'position'      => 'nullable|in:hero,middle',
             'image'         => 'nullable|image|max:4096',
             'mobile_image'  => 'nullable|image|max:4096',
+            'link'          => 'nullable|string|max:500',
+            'open_new_tab'  => 'nullable|boolean',
             'is_active'     => 'nullable|boolean',
         ]);
+
+        $data['position'] = $request->input('position', $banner->position ?? 'hero');
 
         // Desktop Image
         if ($request->hasFile('image')) {
@@ -95,8 +106,9 @@ class BannerController extends Controller
             );
         }
 
-        // Status
-        $data['is_active'] = $request->has('is_active');
+        // Status & Target
+        $data['is_active']    = $request->has('is_active');
+        $data['open_new_tab'] = $request->has('open_new_tab');
 
         $banner->update($data);
 

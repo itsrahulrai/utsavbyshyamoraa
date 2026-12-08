@@ -24,7 +24,15 @@ class ShopController extends Controller
 
     public function category(Request $request, $categorySlug)
     {
-        $category = Category::where('slug', $categorySlug)->firstOrFail();
+        $category = Category::where('slug', $categorySlug)->first();
+        if (!$category) {
+            // Slug may belong to a subcategory: redirect to its correct URL instead of a 404
+            $sub = Subcategory::with('category')->where('slug', $categorySlug)->first();
+            if ($sub && $sub->category) {
+                return redirect()->route('shop.subcategory', [$sub->category->slug, $sub->slug], 301);
+            }
+            abort(404);
+        }
         $query    = Product::active()->where('category_id', $category->id)->with(['category', 'images']);
 
         $this->applyFilters($query, $request);

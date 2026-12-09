@@ -2464,29 +2464,30 @@ body {
     align-items: center;
     gap: 9px;
     padding: 10px 18px;
-    border-radius: 4px;
-    background: linear-gradient(135deg, #25D366 0%, #16A34A 100%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #FFFFFF !important;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #F3D792 0%, #D9AD56 100%);
+    border: 1px solid #F7E2AC;
+    color: #241406 !important;
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
-    box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .utsav-ft-wa-btn i {
     font-size: 1.02rem;
     line-height: 1;
+    color: #241406;
 }
 
 .utsav-ft-wa-btn:hover {
-    background: linear-gradient(135deg, #1EB858 0%, #128C43 100%);
-    color: #FFFFFF !important;
+    filter: brightness(1.06);
+    color: #241406 !important;
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(22, 163, 74, 0.38);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.30);
 }
 
 /* Giant White Brand Signature */

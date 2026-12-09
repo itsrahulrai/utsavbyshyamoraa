@@ -36,7 +36,7 @@
 
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ base_public_url('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=104">
+    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=109">
     @stack('styles')
 </head>
 

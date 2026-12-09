@@ -145,7 +145,9 @@
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
+                @if($products->hasPages())
                 <div class="mt-4 utsav-shop-pagination">{{ $products->onEachSide(1)->links() }}</div>
+                @endif
                 @endif
             </div>
         </div>

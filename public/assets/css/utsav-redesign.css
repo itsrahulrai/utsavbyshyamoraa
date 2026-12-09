@@ -1767,19 +1767,63 @@ body {
    BREADCRUMB, FOOTER & AUTH CARDS
    ============================================================ */
 .breadcrumb-kkt {
-    background: var(--utsav-cream) !important;
-    border-bottom: 1px solid var(--utsav-border) !important;
-    padding: 12px 0 !important;
+    background: #FCF9F4 !important;
+    border-bottom: 1px solid #EDE1CE !important;
+    padding: 10px 0 !important;
+}
+
+.breadcrumb-kkt .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.78rem;
+    background: #FFFFFF;
+    border: 1px solid #E5D6BE;
+    border-radius: 999px;
+    padding: 5px 15px;
+    margin: 0;
+}
+
+.breadcrumb-kkt .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 0 !important;
+}
+
+.breadcrumb-kkt .breadcrumb-item + .breadcrumb-item::before {
+    content: "\F285" !important;
+    font-family: bootstrap-icons !important;
+    float: none !important;
+    font-size: 0.65rem;
+    line-height: 1;
+    color: #C29B61 !important;
+    padding-right: 8px;
 }
 
 .breadcrumb-kkt .breadcrumb-item a {
-    color: var(--utsav-muted) !important;
+    color: #6B5742 !important;
+    font-weight: 600;
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb-kkt .breadcrumb-item a i {
+    color: #A6721B;
+    font-size: 0.8rem;
+}
+
+.breadcrumb-kkt .breadcrumb-item a:hover {
+    color: #241406 !important;
 }
 
 .breadcrumb-kkt .breadcrumb-item.active {
-    color: var(--utsav-espresso) !important;
-    font-weight: 600;
+    color: #372109 !important;
+    font-weight: 700;
+    letter-spacing: 0.01em;
 }
 
 .gw-trust {
@@ -3832,8 +3876,7 @@ body {
 }
 
 .utsav-shop-pagination nav > div.d-flex.justify-content-between.flex-fill.d-sm-none {
-    gap: 12px;
-    justify-content: center !important;
+    display: none !important;
 }
 
 .utsav-shop-pagination p.small.text-muted {
@@ -3895,14 +3938,39 @@ body {
 
 @media (max-width: 575.98px) {
     .utsav-shop-pagination {
-        padding: 12px 14px;
+        padding: 12px 10px;
+    }
+
+    .utsav-shop-pagination nav > div.d-none.flex-sm-fill {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
+        text-align: center;
+    }
+
+    .utsav-shop-pagination p.small.text-muted {
+        font-size: 0.78rem;
+    }
+
+    .utsav-shop-pagination .pagination {
+        gap: 3px;
+        flex-wrap: nowrap;
+        justify-content: center;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .utsav-shop-pagination .pagination::-webkit-scrollbar {
+        display: none;
     }
 
     .utsav-shop-pagination .page-link {
-        min-width: 34px;
-        height: 34px;
-        padding: 0 10px;
-        font-size: 0.8rem;
+        min-width: 27px;
+        height: 29px;
+        padding: 0 6px;
+        font-size: 0.72rem;
     }
 }
 

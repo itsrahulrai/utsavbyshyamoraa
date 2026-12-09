@@ -5,100 +5,200 @@
 @section('og_description', $subcategory->meta_description)
 
 @section('content')
+@php
+    $sliderMin = (int) (request('min_price') ?: 0);
+    $sliderMax = (int) (request('max_price') ?: 10000);
+@endphp
+
 <div class="breadcrumb-kkt">
     <div class="container">
-        <nav><ol class="breadcrumb mb-0" style="font-size:.84rem;">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-            <li class="breadcrumb-item active">Shop</li>
-        </ol></nav>
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="{{ route('home') }}">
+                        <i class="bi bi-house-door-fill me-1"></i>
+                        Home
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('shop') }}">Shop</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('shop.category', $category->slug) }}">{{ $category->name }}</a>
+                </li>
+                <li class="breadcrumb-item active">{{ $subcategory->name }}</li>
+            </ol>
+        </nav>
     </div>
 </div>
 
-<section class="py-4">
+{{-- Luxury Subcategory Editorial Header --}}
+<section class="utsav-shop-hero">
+    <div class="container">
+        <div class="utsav-shop-hero-inner">
+            <div>
+                <span class="utsav-eyebrow">Utsav By Shyamoraa &bull; {{ $category->name }}</span>
+                <h1 class="utsav-shop-title">
+                    {{ $subcategory->name }} <span class="utsav-heading-gold">Collection</span>
+                </h1>
+                <p class="utsav-shop-sub mb-0">
+                    Not just jewellery to wear, but little keepsakes of joy made to stay with you forever.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4 pb-5 pb-lg-4">
     <div class="container">
         <div class="row g-4">
-            {{-- Sidebar Filters (Desktop Only - M1) --}}
+            {{-- Sidebar Filters (Desktop Only) --}}
             <div class="col-lg-3 d-none d-lg-block">
-                <div class="p-4 bg-white rounded-4 border" style="position:sticky;top:80px;">
-                    <h6 class="fw-700 mb-4">Filters</h6>
-                    <form method="GET" id="filter-form">
-                        {{-- Categories --}}
-                        <div class="mb-4">
-                            <div class="fw-600 mb-2" style="font-size:.88rem;">Categories</div>
-                            @foreach($categories as $cat)
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <a href="{{ route('shop.category', $cat->slug) }}" class="text-decoration-none" style="font-size:.85rem;color:{{ request()->route()->getName() === 'shop.category' && request()->route('categorySlug') === $cat->slug ? 'var(--kkt-primary)' : '#555' }};font-weight:{{ request()->route('categorySlug') === $cat->slug ? '700' : '400' }};">{{ $cat->name }}</a>
-                                <span style="font-size:.72rem;color:#aaa;">{{ $cat->products_count }}</span>
+                <div class="utsav-filter-card">
+                    <div class="utsav-filter-head">
+                        <h6><i class="bi bi-sliders2 me-2"></i>Filter</h6>
+                        <a href="{{ route('shop.subcategory', [$category->slug, $subcategory->slug]) }}" class="utsav-filter-reset-link">Clear All</a>
+                    </div>
+                    <div class="utsav-filter-body">
+                        <form method="GET" id="filter-form">
+                            {{-- Categories --}}
+                            <div class="utsav-filter-group">
+                                <div class="utsav-filter-label">Categories</div>
+                                <div class="utsav-filter-cat-list">
+                                    @foreach($categories as $cat)
+                                        @php $isCatActive = request()->route('categorySlug') === $cat->slug; @endphp
+                                        <a href="{{ route('shop.category', $cat->slug) }}"
+                                           class="utsav-filter-cat-row {{ $isCatActive ? 'is-active' : '' }}">
+                                            <span class="utsav-filter-cat-name">{{ $cat->name }}</span>
+                                            <span class="utsav-filter-cnt">{{ $cat->products_count }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
                             </div>
-                            @endforeach
-                        </div>
 
-                        {{-- Price Range --}}
-                        <div class="mb-4">
-                            <div class="fw-600 mb-2" style="font-size:.88rem;">Price Range</div>
-                            <div class="d-flex gap-2 align-items-center">
-                                <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min" value="{{ request('min_price') }}">
-                                <span>—</span>
-                                <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Max" value="{{ request('max_price') }}">
+                            {{-- Price Range Slider --}}
+                            <div class="utsav-filter-group">
+                                <div class="utsav-filter-label">Price Range (&#8377;)</div>
+                                <div class="utsav-range-wrap mb-3">
+                                    <div class="utsav-range-track"></div>
+                                    <div class="utsav-range-fill" id="utsavRangeFill"></div>
+                                    <input type="range" id="utsavRangeMin" min="0" max="10000" step="50" value="{{ min(10000, max(0, $sliderMin)) }}" aria-label="Minimum price slider">
+                                    <input type="range" id="utsavRangeMax" min="0" max="10000" step="50" value="{{ min(10000, max(0, $sliderMax)) }}" aria-label="Maximum price slider">
+                                </div>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text utsav-price-prefix">&#8377;</span>
+                                        <input type="number" name="min_price" id="utsavInputMin" class="form-control utsav-filter-input" placeholder="Min" value="{{ request('min_price') }}">
+                                    </div>
+                                    <span class="text-muted">&ndash;</span>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text utsav-price-prefix">&#8377;</span>
+                                        <input type="number" name="max_price" id="utsavInputMax" class="form-control utsav-filter-input" placeholder="Max" value="{{ request('max_price') }}">
+                                    </div>
+                                </div>
                             </div>
-                        </div>
 
-                        {{-- Availability --}}
-                        <div class="mb-4">
-                            <div class="fw-600 mb-2" style="font-size:.88rem;">Availability</div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="in_stock" id="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="in_stock" style="font-size:.84rem;">In Stock Only</label>
+                            {{-- Availability --}}
+                            <div class="utsav-filter-group border-0 pb-0 mb-3">
+                                <div class="utsav-filter-label">Availability</div>
+                                <label class="utsav-filter-check-row" for="in_stock">
+                                    <input class="form-check-input m-0" type="checkbox" name="in_stock" id="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
+                                    <span>In Stock Only</span>
+                                </label>
+                                <label class="utsav-filter-check-row" for="on_sale">
+                                    <input class="form-check-input m-0" type="checkbox" name="on_sale" id="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
+                                    <span>On Sale / Festive Deals</span>
+                                </label>
                             </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="on_sale" id="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="on_sale" style="font-size:.84rem;">On Sale</label>
-                            </div>
-                        </div>
 
-                        <button type="submit" class="btn btn-primary w-100 btn-sm">Apply Filters</button>
-                        <a href="{{ route('shop') }}" class="btn btn-outline-secondary w-100 btn-sm mt-2">Reset</a>
-                    </form>
+                            <button type="submit" class="utsav-filter-apply-btn w-100">Apply Filters</button>
+                        </form>
+                    </div>
                 </div>
             </div>
 
             {{-- Products Grid --}}
             <div class="col-lg-9">
-                <h1 class="visually-hidden">{{ $subcategory->name }}</h1>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted" style="font-size:.88rem;">{{ $products->total() }} products found</span>
-                    <select name="sort" class="form-select form-select-sm d-none d-lg-block" style="width:auto;" onchange="this.form.submit()" form="filter-form">
-                        <option value="latest" {{ request('sort','latest') === 'latest' ? 'selected' : '' }}>Latest</option>
-                        <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low → High</option>
-                        <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High → Low</option>
-                        <option value="popular" {{ request('sort') === 'popular' ? 'selected' : '' }}>Most Popular</option>
-                    </select>
+                <div class="utsav-shop-toolbar">
+                    <div class="utsav-shop-toolbar-left">
+                        @if(request()->filled('min_price') || request()->filled('max_price') || request()->boolean('in_stock') || request()->boolean('on_sale'))
+                            <a href="{{ route('shop.subcategory', [$category->slug, $subcategory->slug]) }}" class="utsav-active-filter-clear">
+                                <i class="bi bi-x-circle me-1"></i> Reset Filters
+                            </a>
+                        @endif
+                    </div>
+
+                    <div class="d-none d-lg-flex align-items-center gap-2 utsav-sort-box">
+                        <span class="utsav-sort-label">Sort by:</span>
+                        <select name="sort" class="form-select form-select-sm utsav-sort-select" onchange="this.form.submit()" form="filter-form">
+                            <option value="latest" {{ request('sort','latest') === 'latest' ? 'selected' : '' }}>Newest First</option>
+                            <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low &rarr; High</option>
+                            <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High &rarr; Low</option>
+                            <option value="popular" {{ request('sort') === 'popular' ? 'selected' : '' }}>Most Popular</option>
+                        </select>
+                    </div>
                 </div>
 
                 @if($products->isEmpty())
-                <div class="text-center py-5">
-                    <i class="bi bi-search" style="font-size:3rem;color:#e9ecef;display:block;"></i>
-                    <h5 class="mt-3 text-muted">No products found</h5>
-                    <a href="{{ route('shop') }}" class="btn btn-primary mt-2">Browse All</a>
+                <div class="utsav-shop-empty">
+                    <i class="bi bi-gem"></i>
+                    <h5>No jewellery matched your filters</h5>
+                    <p class="text-muted small mb-3">Try clearing your price or availability filters to explore all {{ $subcategory->name }} pieces.</p>
+                    <a href="{{ route('shop.subcategory', [$category->slug, $subcategory->slug]) }}" class="utsav-filter-apply-btn d-inline-flex px-4 text-decoration-none">View All {{ $subcategory->name }}</a>
                 </div>
                 @else
-                <div class="row g-3">
+                <div class="row g-2 g-sm-3 g-md-4">
                     @foreach($products as $product)
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
-                <div class="mt-4 d-flex justify-content-center">{{ $products->links() }}</div>
+                @if($products->hasPages())
+                <div class="mt-4 utsav-shop-pagination">{{ $products->onEachSide(1)->links() }}</div>
+                @endif
                 @endif
             </div>
         </div>
     </div>
 </section>
-@if($products->currentPage() === 1 && trim(strip_tags((string) $subcategory->description)) !== '')
-<section class="pb-5">
-    <div class="container">
-        <div class="seo-content">{!! $subcategory->description !!}</div>
-    </div>
-</section>
-@endif
+
 @include('partials.mobile-shop-controls', ['categories' => $categories, 'resetUrl' => route('shop.subcategory', [$category->slug, $subcategory->slug])])
+
+<script>
+    (function () {
+        const rMin = document.getElementById('utsavRangeMin');
+        const rMax = document.getElementById('utsavRangeMax');
+        const iMin = document.getElementById('utsavInputMin');
+        const iMax = document.getElementById('utsavInputMax');
+        const fill = document.getElementById('utsavRangeFill');
+        if (!rMin || !rMax || !fill) return;
+
+        function syncFill() {
+            const minV = Math.min(parseInt(rMin.value, 10), parseInt(rMax.value, 10));
+            const maxV = Math.max(parseInt(rMin.value, 10), parseInt(rMax.value, 10));
+            fill.style.left = (minV / 10000 * 100) + '%';
+            fill.style.width = ((maxV - minV) / 10000 * 100) + '%';
+        }
+        rMin.addEventListener('input', () => {
+            if (parseInt(rMin.value, 10) > parseInt(rMax.value, 10)) rMin.value = rMax.value;
+            iMin.value = rMin.value;
+            syncFill();
+        });
+        rMax.addEventListener('input', () => {
+            if (parseInt(rMax.value, 10) < parseInt(rMin.value, 10)) rMax.value = rMin.value;
+            iMax.value = rMax.value;
+            syncFill();
+        });
+        iMin.addEventListener('input', () => {
+            const v = Math.min(10000, Math.max(0, parseInt(iMin.value || 0, 10)));
+            rMin.value = v;
+            syncFill();
+        });
+        iMax.addEventListener('input', () => {
+            const v = Math.min(10000, Math.max(0, parseInt(iMax.value || 10000, 10)));
+            rMax.value = v;
+            syncFill();
+        });
+        syncFill();
+    })();
+</script>
 @endsection

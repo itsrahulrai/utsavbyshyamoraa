@@ -354,6 +354,56 @@
                                     ];
                                 @endphp
 
+                                {{-- Mid-Page Promotional / Ads Banner (Desktop & Mobile) --}}
+                                <div class="border rounded-3 p-3 mb-4 bg-light bg-opacity-50">
+                                    <h6 class="fw-700 mb-1">Mid-Page Ads Banner (Between Trending &amp; New Arrivals)</h6>
+                                    <p class="text-muted small mb-3">
+                                        Upload separate banners for <strong>Desktop</strong> (recommended <code>2172 &times; 724 px</code>) and <strong>Mobile</strong> (recommended <code>1080 &times; 540 px</code> or <code>1080 &times; 1080 px</code>).
+                                    </p>
+                                    <div class="row g-3">
+                                        @php
+                                            $midDesk = $settings['mid_ad_desktop_image'] ?? '';
+                                            $midMob  = $settings['mid_ad_mobile_image'] ?? '';
+                                        @endphp
+                                        <div class="col-md-6">
+                                            <label class="form-label">Desktop Banner Image</label>
+                                            <input type="file" name="mid_ad_desktop_image" accept="image/*" class="form-control form-control-sm">
+                                            @if($midDesk)
+                                                <div class="mt-2 p-2 bg-white border rounded d-flex align-items-center justify-content-between gap-2">
+                                                    <img src="{{ base_public_url('storage/' . $midDesk) }}" alt="Desktop Ad" style="height:46px;max-width:160px;object-fit:cover;border-radius:4px;">
+                                                    <div class="form-check m-0">
+                                                        <input class="form-check-input" type="checkbox" name="remove_mid_ad_desktop_image" value="1" id="rmMidDesk">
+                                                        <label class="form-check-label small text-danger" for="rmMidDesk">Remove</label>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Mobile Banner Image</label>
+                                            <input type="file" name="mid_ad_mobile_image" accept="image/*" class="form-control form-control-sm">
+                                            @if($midMob)
+                                                <div class="mt-2 p-2 bg-white border rounded d-flex align-items-center justify-content-between gap-2">
+                                                    <img src="{{ base_public_url('storage/' . $midMob) }}" alt="Mobile Ad" style="height:46px;max-width:120px;object-fit:cover;border-radius:4px;">
+                                                    <div class="form-check m-0">
+                                                        <input class="form-check-input" type="checkbox" name="remove_mid_ad_mobile_image" value="1" id="rmMidMob">
+                                                        <label class="form-check-label small text-danger" for="rmMidMob">Remove</label>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </div>
+                                        <div class="col-md-8">
+                                            <label class="form-label">Banner Click Link (URL)</label>
+                                            <input type="text" name="mid_ad_link" value="{{ $settings['mid_ad_link'] ?? '' }}" placeholder="e.g. /shop or https://..." class="form-control form-control-sm">
+                                        </div>
+                                        <div class="col-md-4 d-flex align-items-end pb-1">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" role="switch" id="midAdNewTab" name="mid_ad_open_new_tab" value="1" {{ !empty($settings['mid_ad_open_new_tab']) ? 'checked' : '' }}>
+                                                <label class="form-check-label small" for="midAdNewTab">Open link in new tab</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 @foreach($sectionConfigs as $sKey => $cfg)
                                     <div class="border rounded-3 p-3 mb-4 bg-light bg-opacity-50">
                                         <h6 class="fw-700 mb-3">{{ $cfg['label'] }}</h6>
@@ -382,6 +432,65 @@
                                         </div>
                                     </div>
                                 @endforeach
+
+                                {{-- Instagram Reels Videos & URLs --}}
+                                <div class="border rounded-3 p-3 mb-2 bg-light bg-opacity-50">
+                                    <h6 class="fw-700 mb-1">Instagram Reels Showcase (&#64;utsavbyshyamoraa)</h6>
+                                    <p class="text-muted small mb-3">
+                                        Upload lightweight <strong>MP4 Reel Videos</strong> (recommended 1&ndash;3 MB, max 10 MB each) for <strong>fast-loading auto-playing silent loop reels</strong> on the homepage &mdash; or paste a direct <code>.mp4</code> / Instagram Reel URL.
+                                    </p>
+                                    <div class="row g-3">
+                                        @for($rIdx = 1; $rIdx <= 7; $rIdx++)
+                                            @php
+                                                $savedVid = $settings['instagram_reel_video_' . $rIdx] ?? '';
+                                                $savedProdId = (int) ($settings['instagram_reel_product_' . $rIdx] ?? 0);
+                                            @endphp
+                                            <div class="col-md-6">
+                                                <div class="p-3 bg-white border rounded-3 h-100">
+                                                    <div class="fw-600 mb-2">Reel {{ $rIdx }}</div>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small mb-1">Tag Product Shown in Video</label>
+                                                        <select name="instagram_reel_product_{{ $rIdx }}" class="form-select form-select-sm">
+                                                            <option value="">-- Auto Select Product --</option>
+                                                            @foreach($reelProducts as $rp)
+                                                                <option value="{{ $rp->id }}" {{ $savedProdId === (int) $rp->id ? 'selected' : '' }}>
+                                                                    {{ $rp->name }} (&#8377;{{ number_format($rp->sale_price && $rp->sale_price < $rp->price ? $rp->sale_price : $rp->price, 0) }})
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small mb-1">Upload MP4 Video (Auto-Play)</label>
+                                                        <input type="file"
+                                                               name="instagram_reel_video_{{ $rIdx }}"
+                                                               accept="video/mp4,video/webm,video/quicktime"
+                                                               class="form-control form-control-sm">
+                                                    </div>
+                                                    @if($savedVid)
+                                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2 p-2 rounded bg-light border">
+                                                            <video src="{{ base_public_url('storage/' . $savedVid) }}"
+                                                                   muted loop autoplay playsinline
+                                                                   style="width:46px;height:64px;object-fit:cover;border-radius:4px;"></video>
+                                                            <div class="small text-success fw-600 flex-grow-1">Uploaded &amp; Active</div>
+                                                            <div class="form-check m-0">
+                                                                <input class="form-check-input" type="checkbox" name="remove_instagram_reel_video_{{ $rIdx }}" value="1" id="rmReel{{ $rIdx }}">
+                                                                <label class="form-check-label small text-danger" for="rmReel{{ $rIdx }}">Remove</label>
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    <div>
+                                                        <label class="form-label small mb-1">Instagram Reel Link (Opens on Click)</label>
+                                                        <input type="url"
+                                                               name="instagram_reel_{{ $rIdx }}"
+                                                               value="{{ $settings['instagram_reel_' . $rIdx] ?? '' }}"
+                                                               placeholder="https://www.instagram.com/reel/..."
+                                                               class="form-control form-control-sm">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endfor
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

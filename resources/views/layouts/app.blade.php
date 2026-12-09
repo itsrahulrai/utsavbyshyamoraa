@@ -36,7 +36,7 @@
 
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ base_public_url('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=50">
+    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=99">
     @stack('styles')
 </head>
 
@@ -61,7 +61,7 @@
     {{-- TIER 1: Single Sharp Luxury Top Bar --}}
     <div class="premium-topbar">
         <div class="container d-flex align-items-center justify-content-between gap-2">
-            <div class="topbar-right">
+            <div class="topbar-right d-none d-md-flex">
                 <a href="https://www.facebook.com/profile.php?id=61590962971380&mibextid=wwXIfr&rdid=U2CL5MpuAPtaJTzd&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1Mx1H8gVg1%2F%3Fmibextid%3DwwXIfr#"
                    target="_blank" rel="noopener noreferrer" aria-label="Visit our Facebook profile">
                     <i class="bi bi-facebook"></i>
@@ -74,7 +74,7 @@
                 </a>
             </div>
 
-            <div class="topbar-center text-center text-truncate">
+            <div class="topbar-center text-center flex-grow-1">
                 <i class="bi bi-gift-fill me-1 topbar-gift-icon"></i>
                 @if ($__topOfferLink)
                     <a href="{{ $__topOfferLink }}" class="topbar-offer-link">{{ $__topOfferText }}</a>
@@ -83,16 +83,16 @@
                 @endif
             </div>
 
-            <div class="topbar-left">
+            <div class="topbar-left d-none d-md-flex">
                 @if (setting('site_phone'))
                     <a href="tel:{{ setting('site_phone') }}">
                         <i class="bi bi-telephone-fill"></i>
-                        <span class="d-none d-sm-inline">{{ setting('site_phone') }}</span>
+                        <span>{{ setting('site_phone') }}</span>
                     </a>
                 @elseif (setting('site_email'))
                     <a href="mailto:{{ setting('site_email') }}">
                         <i class="bi bi-envelope-fill"></i>
-                        <span class="d-none d-sm-inline">{{ setting('site_email') }}</span>
+                        <span>{{ setting('site_email') }}</span>
                     </a>
                 @endif
             </div>
@@ -109,8 +109,8 @@
                     @if (setting('site_logo'))
                         <img src="{{ asset('public/storage/' . setting('site_logo')) }}" alt="{{ config('app.name') }}" class="utsav-brand-crest">
                     @endif
-                    <span class="utsav-brand-sep d-none d-sm-inline-block" aria-hidden="true"></span>
-                    <span class="utsav-brand-text d-none d-sm-flex flex-column">
+                    <span class="utsav-brand-sep" aria-hidden="true"></span>
+                    <span class="utsav-brand-text d-flex flex-column">
                         <span class="utsav-brand-name">UTSAV</span>
                         <span class="utsav-brand-sub">BY SHYAMORAA</span>
                     </span>
@@ -172,7 +172,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-radius:14px;border-color:#e8ddd0!important;min-width:180px;">
                                 <li><a class="dropdown-item py-2 fw-600" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a></li>
-                                <li><a class="dropdown-item py-2 fw-600" href="{{ route('register') }}"><i class="bi bi-person-plus me-2"></i>Join &amp; Shop</a></li>
+                                <li><a class="dropdown-item py-2 fw-600" href="{{ route('register') }}"><i class="bi bi-person-plus me-2"></i>Sign Up</a></li>
                             </ul>
                         </div>
                     @endauth
@@ -190,16 +190,41 @@
 
                 {{-- MOBILE RIGHT ACTIONS --}}
                 <div class="d-flex d-lg-none align-items-center gap-2">
-                    <a href="{{ route('cart.index') }}" class="utsav-icon-btn position-relative" title="Cart" aria-label="Cart">
+                    <a href="{{ auth()->check() ? route('wishlist.index') : route('login') }}"
+                       class="utsav-icon-btn utsav-mobile-icon-btn" title="Wishlist" aria-label="Wishlist">
+                        <i class="bi bi-heart"></i>
+                    </a>
+                    <a href="{{ auth()->check() ? route('account.dashboard') : route('login') }}"
+                       class="utsav-icon-btn utsav-mobile-icon-btn" title="Account" aria-label="Account">
+                        <i class="bi bi-person"></i>
+                    </a>
+                    <a href="{{ route('cart.index') }}" class="utsav-icon-btn utsav-mobile-icon-btn position-relative" title="Cart" aria-label="Cart">
                         <i class="bi bi-bag"></i>
                         <span class="cart-badge utsav-header-badge" id="mobile-cart-count">
                             {{ app(\App\Services\CartService::class)->count() }}
                         </span>
                     </a>
-                    <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
+                    <button class="utsav-icon-btn utsav-mobile-menu-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-label="Toggle navigation">
+                        <i class="bi bi-list"></i>
                     </button>
                 </div>
+            </div>
+
+            {{-- MOBILE SEARCH BAR ROW --}}
+            <div class="container d-lg-none mt-2">
+                <form action="{{ route('search') }}" method="GET" class="utsav-mobile-search-form">
+                    <div class="utsav-search-box utsav-mobile-search-box">
+                        <i class="bi bi-search utsav-search-icon"></i>
+                        <input type="text"
+                               name="q"
+                               value="{{ request('q') }}"
+                               placeholder="Search Necklaces, Earrings, Bangles..."
+                               class="utsav-search-input">
+                        <button type="submit" class="utsav-search-submit" aria-label="Search">
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 
@@ -258,24 +283,45 @@
         </nav>
 
         {{-- MOBILE COLLAPSE MENU --}}
-        <div class="collapse d-lg-none bg-white border-top" id="navMain">
-            <div class="container py-3">
-                <form action="{{ route('search') }}" method="GET" class="mb-3">
-                    <div class="utsav-search-box">
-                        <i class="bi bi-search utsav-search-icon"></i>
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search jewellery..." class="utsav-search-input">
-                    </div>
-                </form>
+        <div class="collapse d-lg-none utsav-mnav-drawer" id="navMain">
+            <div class="container py-3 px-3">
 
-                <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link py-2" href="{{ route('home') }}">Home</a></li>
-                    <li class="nav-item"><a class="nav-link py-2" href="{{ route('about') }}">About us</a></li>
+                {{-- Quick Action Tiles --}}
+                <div class="utsav-mnav-quick">
+                    <a href="{{ route('shop') }}" class="utsav-mnav-qtile">
+                        <i class="bi bi-grid"></i>
+                        <span>All Jewellery</span>
+                    </a>
+                    <a href="{{ auth()->check() ? route('wishlist.index') : route('login') }}" class="utsav-mnav-qtile">
+                        <i class="bi bi-heart"></i>
+                        <span>Wishlist</span>
+                    </a>
+                    <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" class="utsav-mnav-qtile">
+                        <i class="bi bi-box-seam"></i>
+                        <span>My Orders</span>
+                    </a>
+                </div>
+
+                {{-- Editorial Navigation List --}}
+                <ul class="utsav-mnav-list">
+                    <li>
+                        <a class="utsav-mnav-row" href="{{ route('home') }}">
+                            <span class="utsav-mnav-left"><i class="bi bi-house"></i> Home</span>
+                            <i class="bi bi-chevron-right utsav-mnav-arrow"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="utsav-mnav-row" href="{{ route('about') }}">
+                            <span class="utsav-mnav-left"><i class="bi bi-stars"></i> About Us</span>
+                            <i class="bi bi-chevron-right utsav-mnav-arrow"></i>
+                        </a>
+                    </li>
 
                     {{-- Mobile Category Accordion --}}
-                    <li class="nav-item mobile-cat-accordion">
-                        <button type="button" class="nav-link mobile-cat-trigger" data-bs-toggle="collapse" data-bs-target="#mobileCatList" aria-expanded="false">
-                            <span>Category</span>
-                            <i class="bi bi-chevron-down"></i>
+                    <li class="mobile-cat-accordion">
+                        <button type="button" class="utsav-mnav-row mobile-cat-trigger" data-bs-toggle="collapse" data-bs-target="#mobileCatList" aria-expanded="false">
+                            <span class="utsav-mnav-left"><i class="bi bi-gem"></i> Collections</span>
+                            <i class="bi bi-chevron-down utsav-mnav-arrow"></i>
                         </button>
                         <div class="collapse mobile-cat-panel" id="mobileCatList">
                             @foreach ($categories as $cat)
@@ -309,23 +355,60 @@
                         </div>
                     </li>
 
-                    <li class="nav-item"><a class="nav-link py-2" href="{{ route('shop') }}">Shop</a></li>
-                    <li class="nav-item"><a class="nav-link py-2" href="{{ route('blog.index') }}">Blogs</a></li>
-                    <li class="nav-item"><a class="nav-link py-2" href="{{ route('contact') }}">Contact us</a></li>
+                    <li>
+                        <a class="utsav-mnav-row" href="{{ route('shop') }}">
+                            <span class="utsav-mnav-left"><i class="bi bi-bag"></i> Shop All</span>
+                            <i class="bi bi-chevron-right utsav-mnav-arrow"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="utsav-mnav-row" href="{{ route('blog.index') }}">
+                            <span class="utsav-mnav-left"><i class="bi bi-journal-text"></i> Blogs</span>
+                            <i class="bi bi-chevron-right utsav-mnav-arrow"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="utsav-mnav-row" href="{{ route('contact') }}">
+                            <span class="utsav-mnav-left"><i class="bi bi-envelope"></i> Contact Us</span>
+                            <i class="bi bi-chevron-right utsav-mnav-arrow"></i>
+                        </a>
+                    </li>
                 </ul>
 
-                <div class="d-flex gap-2 mt-3 pt-3 border-top">
+                {{-- Equal 50/50 Auth Buttons --}}
+                <div class="utsav-mnav-auth">
                     @auth
-                        <a href="{{ route('account.dashboard') }}" class="btn btn-outline-pink btn-sm flex-grow-1">My Account</a>
-                        <form method="POST" action="{{ route('logout') }}" class="flex-grow-1">
+                        <a href="{{ route('account.dashboard') }}" class="utsav-mnav-btn-outline">
+                            <i class="bi bi-person"></i> My Account
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
                             @csrf
-                            <button class="btn btn-primary btn-sm w-100">Logout</button>
+                            <button type="submit" class="utsav-mnav-btn-solid w-100">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline-pink btn-sm flex-grow-1">Login</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm flex-grow-1">Join &amp; Shop</a>
+                        <a href="{{ route('login') }}" class="utsav-mnav-btn-outline">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                        <a href="{{ route('register') }}" class="utsav-mnav-btn-solid">
+                            <i class="bi bi-person-plus"></i> Sign Up
+                        </a>
                     @endauth
                 </div>
+
+                @if (setting('site_phone'))
+                    @php $mWaDigits = preg_replace('/\D+/', '', setting('site_phone')); @endphp
+                    <div class="utsav-mnav-support">
+                        <a href="tel:{{ setting('site_phone') }}" class="utsav-mnav-support-call">
+                            <i class="bi bi-telephone-fill"></i>
+                            <span>{{ setting('site_phone') }}</span>
+                        </a>
+                        <a href="https://wa.me/{{ $mWaDigits }}" target="_blank" rel="noopener noreferrer" class="utsav-mnav-support-wa">
+                            <i class="bi bi-whatsapp"></i> WhatsApp
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </header>
@@ -347,58 +430,59 @@
     {{-- Main Content --}}
     @yield('content')
 
+    @php
+        $waDigits = preg_replace('/\D+/', '', setting('site_phone', ''));
+        $footerCategories = \App\Models\Category::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->take(6)
+            ->get();
+    @endphp
+
     <footer class="utsav-footer">
 
-        {{-- Top Promise / Trust Strip --}}
-        <div class="utsav-ft-trust">
+        {{-- 1. Top Luxury Trust Strip --}}
+        <div class="utsav-ft-vip">
             <div class="container">
-                <div class="utsav-ft-trust-grid">
-                    <div class="utsav-ft-trust-item">
-                        <span class="utsav-ft-trust-icon"><i class="bi bi-gem"></i></span>
-                        <div>
-                            <div class="utsav-ft-trust-title">Handcrafted Luxury</div>
-                            <div class="utsav-ft-trust-sub">Artisan-finished jewellery</div>
+                <div class="utsav-ft-top-trust">
+                    <div class="utsav-ft-trust-cell">
+                        <i class="bi bi-gem"></i>
+                        <div class="utsav-ft-trust-copy">
+                            <strong>Handcrafted</strong>
+                            <small>Artisan-finished jewellery</small>
                         </div>
                     </div>
-                    <div class="utsav-ft-trust-item">
-                        <span class="utsav-ft-trust-icon"><i class="bi bi-patch-check-fill"></i></span>
-                        <div>
-                            <div class="utsav-ft-trust-title">Certified Quality</div>
-                            <div class="utsav-ft-trust-sub">Skin-safe &amp; tarnish-free</div>
+                    <div class="utsav-ft-trust-cell">
+                        <i class="bi bi-patch-check"></i>
+                        <div class="utsav-ft-trust-copy">
+                            <strong>Certified Quality</strong>
+                            <small>Skin-safe &amp; tarnish-free</small>
                         </div>
                     </div>
-                    <div class="utsav-ft-trust-item">
-                        <span class="utsav-ft-trust-icon"><i class="bi bi-shield-lock-fill"></i></span>
-                        <div>
-                            <div class="utsav-ft-trust-title">100% Secure Payment</div>
-                            <div class="utsav-ft-trust-sub">UPI, Cards &amp; COD</div>
+                    <div class="utsav-ft-trust-cell">
+                        <i class="bi bi-truck"></i>
+                        <div class="utsav-ft-trust-copy">
+                            <strong>Insured Shipping</strong>
+                            <small>Fast Pan-India delivery</small>
                         </div>
                     </div>
-                    <div class="utsav-ft-trust-item">
-                        <span class="utsav-ft-trust-icon"><i class="bi bi-truck"></i></span>
-                        <div>
-                            <div class="utsav-ft-trust-title">Free Shipping</div>
-                            <div class="utsav-ft-trust-sub">Fast Pan-India delivery</div>
-                        </div>
-                    </div>
-                    <div class="utsav-ft-trust-item">
-                        <span class="utsav-ft-trust-icon"><i class="bi bi-arrow-repeat"></i></span>
-                        <div>
-                            <div class="utsav-ft-trust-title">Easy Returns</div>
-                            <div class="utsav-ft-trust-sub">Hassle-free support</div>
+                    <div class="utsav-ft-trust-cell">
+                        <i class="bi bi-shield-check"></i>
+                        <div class="utsav-ft-trust-copy">
+                            <strong>100% Secure</strong>
+                            <small>UPI, Cards &amp; COD</small>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Main Luxury Footer --}}
+        {{-- 2. Main Editorial Champagne-Ivory Luxury Footer --}}
         <div class="utsav-ft-main">
-            <div class="utsav-ft-gold-line"></div>
-            <div class="container">
+            <div class="container position-relative" style="z-index: 2;">
                 <div class="utsav-ft-grid">
 
-                    {{-- Brand Showcase --}}
+                    {{-- Brand & Concierge Pillar --}}
                     <div class="utsav-ft-brand">
                         <a href="{{ route('home') }}" class="utsav-ft-logo-wrap">
                             <span class="utsav-ft-logo-box">
@@ -420,25 +504,21 @@
                             {{ setting('site_tagline', 'We believe jewellery is more than an accessory — it is a reflection of your personality, heritage, and confidence.') }}
                         </p>
 
-                        <div class="utsav-ft-social-label">Follow Us</div>
                         <div class="utsav-ft-social">
                             <a href="{{ setting('facebook_url', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
                             <a href="{{ setting('instagram_url', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                             <a href="{{ setting('linkedin_url', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
                             <a href="{{ setting('youtube_url', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
-                            @php
-                                $waDigits = preg_replace('/\D+/', '', setting('site_phone', ''));
-                            @endphp
                             <a href="{{ $waDigits ? 'https://wa.me/' . $waDigits : '#' }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
                         </div>
                     </div>
 
                     {{-- Quick Links --}}
                     <div class="utsav-ft-col">
-                        <h6 class="utsav-ft-heading">Quick Links</h6>
+                        <h6 class="utsav-ft-heading">Explore</h6>
                         <ul class="utsav-ft-links">
                             <li><a href="{{ route('home') }}">Home</a></li>
-                            <li><a href="{{ route('about') }}">About Us</a></li>
+                            <li><a href="{{ route('about') }}">Our Story</a></li>
                             <li><a href="{{ route('shop') }}">Shop All</a></li>
                             <li><a href="{{ route('contact') }}">Contact Us</a></li>
                             @auth
@@ -449,16 +529,9 @@
                         </ul>
                     </div>
 
-                    {{-- Categories --}}
+                    {{-- Collections --}}
                     <div class="utsav-ft-col">
                         <h6 class="utsav-ft-heading">Collections</h6>
-                        @php
-                            $footerCategories = \App\Models\Category::where('is_active', true)
-                                ->orderBy('sort_order')
-                                ->orderBy('name')
-                                ->take(6)
-                                ->get();
-                        @endphp
                         <ul class="utsav-ft-links">
                             @forelse($footerCategories as $category)
                                 <li>
@@ -472,9 +545,9 @@
                         </ul>
                     </div>
 
-                    {{-- Useful Links --}}
+                    {{-- Customer Care --}}
                     <div class="utsav-ft-col">
-                        <h6 class="utsav-ft-heading">Customer Care</h6>
+                        <h6 class="utsav-ft-heading">Policies</h6>
                         <ul class="utsav-ft-links">
                             @if ($footerPages && $footerPages->count())
                                 @foreach ($footerPages as $page)
@@ -484,43 +557,44 @@
                         </ul>
                     </div>
 
-                    {{-- Contact Us --}}
+                    {{-- Boutique & Concierge --}}
                     <div class="utsav-ft-col">
-                        <h6 class="utsav-ft-heading">Get In Touch</h6>
-                        <div class="utsav-ft-contact-card">
-                            <ul class="utsav-ft-contact">
-                                @if (setting('site_address'))
-                                    <li>
-                                        <span class="utsav-ft-cicon"><i class="bi bi-geo-alt-fill"></i></span>
-                                        <span>{{ setting('site_address') }}</span>
-                                    </li>
-                                @endif
-                                @if (setting('site_phone'))
-                                    <li>
-                                        <span class="utsav-ft-cicon"><i class="bi bi-telephone-fill"></i></span>
-                                        <a href="tel:{{ setting('site_phone') }}" class="utsav-ft-phone">{{ setting('site_phone') }}</a>
-                                    </li>
-                                @endif
-                                @if (setting('site_email'))
-                                    <li>
-                                        <span class="utsav-ft-cicon"><i class="bi bi-envelope-fill"></i></span>
-                                        <a href="mailto:{{ setting('site_email') }}">{{ setting('site_email') }}</a>
-                                    </li>
-                                @endif
-                            </ul>
-                            @if ($waDigits)
-                                <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="utsav-ft-wa-btn">
-                                    <i class="bi bi-whatsapp"></i> Chat on WhatsApp
-                                </a>
+                        <h6 class="utsav-ft-heading">Boutique Desk</h6>
+                        <ul class="utsav-ft-contact">
+                            @if (setting('site_address'))
+                                <li>
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>{{ setting('site_address') }}</span>
+                                </li>
                             @endif
-                        </div>
+                            @if (setting('site_phone'))
+                                <li>
+                                    <i class="bi bi-telephone"></i>
+                                    <a href="tel:{{ setting('site_phone') }}" class="utsav-ft-phone">{{ setting('site_phone') }}</a>
+                                </li>
+                            @endif
+                            @if (setting('site_email'))
+                                <li>
+                                    <i class="bi bi-envelope"></i>
+                                    <a href="mailto:{{ setting('site_email') }}" class="utsav-ft-email">{{ setting('site_email') }}</a>
+                                </li>
+                            @endif
+                        </ul>
+                        @if ($waDigits)
+                            <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="utsav-ft-wa-btn">
+                                <i class="bi bi-whatsapp"></i> WhatsApp Stylist
+                            </a>
+                        @endif
                     </div>
 
                 </div>
+
+                {{-- Couture Architectural Brand Signature --}}
+                <div class="utsav-ft-watermark" aria-hidden="true">UTSAV BY SHYAMORAA</div>
             </div>
         </div>
 
-        {{-- Bottom Bar --}}
+        {{-- 3. Deep Espresso Copyright & Payment Bottom Bar --}}
         <div class="utsav-ft-bottom">
             <div class="container">
                 <div class="utsav-ft-bottom-inner">
@@ -528,11 +602,10 @@
                         &copy; {{ date('Y') }} <strong>{{ setting('site_name', 'Utsav By Shyamoraa') }}</strong>. All Rights Reserved.
                     </div>
                     <div class="utsav-ft-payments">
-                        <span class="utsav-ft-pay-label">We Accept:</span>
                         <span class="utsav-ft-pay-chip">UPI</span>
                         <span class="utsav-ft-pay-chip">VISA</span>
-                        <span class="utsav-ft-pay-chip">Mastercard</span>
-                        <span class="utsav-ft-pay-chip">RuPay</span>
+                        <span class="utsav-ft-pay-chip">MASTERCARD</span>
+                        <span class="utsav-ft-pay-chip">RUPAY</span>
                         <span class="utsav-ft-pay-chip">COD</span>
                     </div>
                 </div>
@@ -583,7 +656,7 @@
                 <a href="${p.url}" class="search-item">
                     <img src="${p.image}" alt="${p.name}">
                     <div><div style="font-size:.88rem;font-weight:600;">${p.name}</div>
-                    <div style="color:var(--kkt-primary);font-weight:700;">₹${parseFloat(p.price).toFixed(2)}</div></div>
+                    <div style="color:var(--kkt-primary);font-weight:700;">₹${Number(Math.round(parseFloat(p.price))).toLocaleString('en-IN')}</div></div>
                 </a>`).join('');
                     $d.html(html).removeClass('d-none');
                 });
@@ -594,6 +667,113 @@
             if (!$(e.target).closest('form').length) $('#search-results-dropdown').addClass('d-none');
         });
 
+        // Typewriter Auto-Typing Placeholder in Desktop & Mobile Search Boxes
+        (function() {
+            const inputs = document.querySelectorAll('.utsav-search-input');
+            if (!inputs.length) return;
+            const prefix = 'Search for ';
+            const terms = [
+                'Kundan Necklaces...',
+                'Bridal Bangles...',
+                'Oxidised Earrings...',
+                'Festive Jewellery...',
+                'Statement Rings...',
+                'Jhumkas & Chokers...'
+            ];
+            let termIdx = 0;
+            let charIdx = 0;
+            let deleting = false;
+
+            function tick() {
+                const anyActive = Array.from(inputs).some(
+                    el => document.activeElement === el || el.value.trim().length > 0
+                );
+                if (anyActive) {
+                    setTimeout(tick, 400);
+                    return;
+                }
+                const word = terms[termIdx];
+                const text = prefix + word.slice(0, charIdx) + (deleting ? '' : '|');
+                inputs.forEach(el => el.setAttribute('placeholder', text));
+
+                if (!deleting && charIdx < word.length) {
+                    charIdx++;
+                    setTimeout(tick, 75);
+                } else if (!deleting && charIdx === word.length) {
+                    inputs.forEach(el => el.setAttribute('placeholder', prefix + word));
+                    deleting = true;
+                    setTimeout(tick, 1500);
+                } else if (deleting && charIdx > 0) {
+                    charIdx--;
+                    setTimeout(tick, 42);
+                } else {
+                    deleting = false;
+                    termIdx = (termIdx + 1) % terms.length;
+                    setTimeout(tick, 320);
+                }
+            }
+            tick();
+        })();
+
+        // Fly-to-Cart Product Animation
+        function flyToCart($btn) {
+            const btnEl = $btn[0];
+            if (!btnEl) return;
+            const card = btnEl.closest('.product-card');
+            const srcImg = (card && card.querySelector('.card-img-wrapper img'))
+                || document.querySelector('.product-main-img, #main-product-image, .product-gallery img');
+            const desktopBag = document.getElementById('desktop-cart-count')?.closest('.utsav-icon-btn');
+            const mobileBag = document.getElementById('mobile-cart-count')?.closest('.utsav-icon-btn');
+            const targetBag = (desktopBag && desktopBag.offsetParent !== null) ? desktopBag
+                : (mobileBag && mobileBag.offsetParent !== null) ? mobileBag : null;
+            if (!srcImg || !targetBag) return;
+
+            const sRect = srcImg.getBoundingClientRect();
+            const tRect = targetBag.getBoundingClientRect();
+            const startSize = Math.min(110, Math.max(70, sRect.width * 0.55));
+            const startLeft = sRect.left + (sRect.width - startSize) / 2;
+            const startTop = sRect.top + (sRect.height - startSize) / 2;
+            const endLeft = tRect.left + (tRect.width - 24) / 2;
+            const endTop = tRect.top + (tRect.height - 24) / 2;
+
+            const flyer = document.createElement('img');
+            flyer.src = srcImg.currentSrc || srcImg.src;
+            flyer.alt = '';
+            flyer.style.cssText = [
+                'position:fixed',
+                `left:${startLeft}px`,
+                `top:${startTop}px`,
+                `width:${startSize}px`,
+                `height:${startSize}px`,
+                'object-fit:cover',
+                'border-radius:8px',
+                'border:2px solid #C8963E',
+                'box-shadow:0 14px 32px rgba(55,33,9,0.28)',
+                'z-index:9999',
+                'pointer-events:none',
+                'transition:left 0.9s cubic-bezier(0.22,0.8,0.32,1), top 0.9s cubic-bezier(0.22,0.8,0.32,1), width 0.9s ease, height 0.9s ease, opacity 0.9s ease, transform 0.9s ease'
+            ].join(';');
+            document.body.appendChild(flyer);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    flyer.style.left = `${endLeft}px`;
+                    flyer.style.top = `${endTop}px`;
+                    flyer.style.width = '24px';
+                    flyer.style.height = '24px';
+                    flyer.style.opacity = '0.45';
+                    flyer.style.transform = 'scale(0.6) rotate(6deg)';
+                });
+            });
+
+            setTimeout(() => {
+                flyer.remove();
+                targetBag.classList.remove('utsav-bag-pop');
+                void targetBag.offsetWidth;
+                targetBag.classList.add('utsav-bag-pop');
+            }, 910);
+        }
+
         // Add to Cart AJAX
         $(document).on('click', '.btn-add-to-cart', function(e) {
             e.preventDefault();
@@ -602,6 +782,52 @@
             const variantId = btn.data('variant-id') || null;
             const qty = parseInt($('#qty-input').val() || 1);
 
+            const card = btn[0]?.closest('.product-card');
+            const thumbEl = (card && card.querySelector('.card-img-wrapper img'))
+                || document.querySelector('.product-main-img, #main-product-image, .product-gallery img');
+            const titleEl = (card && card.querySelector('.utsav-jewel-title, .product-title'))
+                || document.querySelector('h1.product-title, .product-detail-title, h1');
+            const priceEl = (card && card.querySelector('.price-current'))
+                || document.querySelector('.product-price .price-current, .price-current');
+
+            const meta = {
+                kicker: 'Added to Your Bag',
+                title: titleEl ? titleEl.textContent.trim() : 'Jewellery Piece',
+                subtitle: priceEl ? `${priceEl.textContent.trim()} • Ready for checkout` : 'Handcrafted piece added to your bag',
+                image: thumbEl ? (thumbEl.currentSrc || thumbEl.src) : '',
+                ctaText: 'View Bag',
+                ctaUrl: '{{ route('cart.index') }}'
+            };
+
+            $.post('{{ route('cart.add') }}', {
+                    product_id: productId,
+                    product_variant_id: variantId,
+                    quantity: qty
+                })
+                .done(res => {
+                    if (res.success) {
+                        flyToCart(btn);
+                        $('#mobile-cart-count').text(res.count);
+                        $('#desktop-cart-count').text(res.count);
+                        const prodBadge = $('[data-product-badge="' + productId + '"]');
+                        if (prodBadge.length) {
+                            const nextQty = (parseInt(prodBadge.text(), 10) || 0) + qty;
+                            prodBadge.text(nextQty).removeClass('d-none');
+                        }
+                        showToast(res.message, 'success', meta);
+                    }
+                });
+        });
+
+        // Buy Now AJAX -> Add to Cart & Redirect to Checkout
+        $(document).on('click', '.btn-buy-now', function(e) {
+            e.preventDefault();
+            const btn = $(this);
+            const productId = btn.data('product-id');
+            const variantId = btn.data('variant-id') || null;
+            const qty = parseInt($('#qty-input').val() || 1);
+
+            btn.prop('disabled', true);
             $.post('{{ route('cart.add') }}', {
                     product_id: productId,
                     product_variant_id: variantId,
@@ -611,13 +837,12 @@
                     if (res.success) {
                         $('#mobile-cart-count').text(res.count);
                         $('#desktop-cart-count').text(res.count);
-                        const prodBadge = $('[data-product-badge="' + productId + '"]');
-                        if (prodBadge.length) {
-                            const nextQty = (parseInt(prodBadge.text(), 10) || 0) + qty;
-                            prodBadge.text(nextQty).removeClass('d-none');
-                        }
-                        showToast(res.message, 'success');
                     }
+                    window.location.href = '{{ route('checkout.index') }}';
+                })
+                .fail(() => {
+                    btn.prop('disabled', false);
+                    window.location.href = '{{ route('checkout.index') }}';
                 });
         });
 
@@ -640,13 +865,41 @@
         });
         });
 
-        function showToast(msg, type = 'success') {
+        function showToast(msg, type = 'success', meta = null) {
             const id = 'toast-' + Date.now();
-            const bg = type === 'success' ? 'bg-success' : (type === 'danger' ? 'bg-danger' : 'bg-warning text-dark');
+            const variant = type === 'danger' ? 'is-danger' : (type === 'warning' ? 'is-warning' : 'is-success');
+            const icon = type === 'danger' ? 'bi-x-lg' : (type === 'warning' ? 'bi-exclamation-lg' : 'bi-check2');
+            const kicker = meta?.kicker || (type === 'danger' ? 'Attention' : (type === 'warning' ? 'Notice' : 'Success'));
+            const title = meta?.title || msg;
+            const subtitle = meta?.subtitle || '';
+            const thumbHtml = meta?.image
+                ? `<div class="utsav-toast-thumb">
+                        <img src="${meta.image}" alt="">
+                        <span class="utsav-toast-thumb-check"><i class="bi bi-check2"></i></span>
+                   </div>`
+                : `<span class="utsav-toast-icon"><i class="bi ${icon}"></i></span>`;
+            const ctaHtml = meta?.ctaUrl
+                ? `<a href="${meta.ctaUrl}" class="utsav-toast-cta">${meta.ctaText || 'View'} <i class="bi bi-arrow-right"></i></a>`
+                : '';
+
             const html =
-                `<div id="${id}" class="toast show align-items-center text-white ${bg} border-0 mb-2" role="alert">
-        <div class="d-flex"><div class="toast-body">${msg}</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>`;
+                `<div id="${id}" class="toast show utsav-toast ${variant} border-0 mb-2" role="alert">
+                    <div class="utsav-toast-inner">
+                        ${thumbHtml}
+                        <div class="utsav-toast-content">
+                            <div class="utsav-toast-kicker">${kicker}</div>
+                            <div class="utsav-toast-msg">${title}</div>
+                            ${subtitle ? `<div class="utsav-toast-sub">${subtitle}</div>` : ''}
+                        </div>
+                        <div class="utsav-toast-actions">
+                            ${ctaHtml}
+                            <button type="button" class="utsav-toast-close" onclick="document.getElementById('${id}')?.remove()" aria-label="Close">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="utsav-toast-progress"></div>
+                </div>`;
             let container = document.querySelector('.toast-container');
             if (!container) {
                 container = document.createElement('div');
@@ -654,11 +907,81 @@
                 document.body.appendChild(container);
             }
             container.insertAdjacentHTML('beforeend', html);
-            setTimeout(() => document.getElementById(id)?.remove(), 3500);
+            setTimeout(() => document.getElementById(id)?.remove(), 3800);
         }
     </script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
+    <script>
+        function utsavToggleReelMute(btn) {
+            const card = btn.closest('.utsav-reel-card');
+            const video = card ? card.querySelector('video') : null;
+            const icon = btn.querySelector('i');
+            if (video) {
+                video.muted = !video.muted;
+                if (icon) {
+                    icon.classList.toggle('bi-volume-mute', video.muted);
+                    icon.classList.toggle('bi-volume-up', !video.muted);
+                }
+            } else if (icon) {
+                const isMuted = icon.classList.contains('bi-volume-mute');
+                icon.classList.toggle('bi-volume-mute', !isMuted);
+                icon.classList.toggle('bi-volume-up', isMuted);
+            }
+        }
+        // Lazy-load Reel MP4 videos only when visible in viewport for fast initial page load
+        (function() {
+            const videos = document.querySelectorAll('video.utsav-reel-video[data-src]');
+            if (!videos.length) return;
+            const loadVideo = (v) => {
+                if (v.dataset.loaded) return;
+                v.dataset.loaded = '1';
+                v.src = v.dataset.src;
+                v.load();
+                v.play().catch(() => {});
+            };
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            loadVideo(entry.target);
+                            io.unobserve(entry.target);
+                        }
+                    });
+                }, { rootMargin: '250px' });
+                videos.forEach(v => io.observe(v));
+            } else {
+                videos.forEach(loadVideo);
+            }
+        })();
+
+        if (document.getElementById('utsavInstaSwiper') && typeof Swiper !== 'undefined') {
+            new Swiper('#utsavInstaSwiper', {
+                slidesPerView: 1.35,
+                spaceBetween: 12,
+                rewind: true,
+                speed: 450,
+                autoplay: {
+                    delay: 2200,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                },
+                navigation: {
+                    nextEl: '.utsav-insta-next',
+                    prevEl: '.utsav-insta-prev',
+                },
+                pagination: {
+                    el: '.utsav-insta-pagination',
+                    clickable: true,
+                },
+                breakpoints: {
+                    576: { slidesPerView: 2.2, spaceBetween: 14 },
+                    768: { slidesPerView: 3, spaceBetween: 16 },
+                    1200: { slidesPerView: 4, spaceBetween: 18 },
+                }
+            });
+        }
+    </script>
     <script>
         (function() {
             'use strict';

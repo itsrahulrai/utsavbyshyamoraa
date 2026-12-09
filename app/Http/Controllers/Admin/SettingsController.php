@@ -18,8 +18,11 @@ class SettingsController extends Controller
     public function general()
     {
         $settings = Setting::pluck('value', 'key');
+        $reelProducts = \App\Models\Product::active()
+            ->orderBy('name')
+            ->get(['id', 'name', 'price', 'sale_price']);
 
-        return view('admin.settings.general', compact('settings'));
+        return view('admin.settings.general', compact('settings', 'reelProducts'));
     }
 
     public function updateGeneral(Request $request)
@@ -27,15 +30,26 @@ class SettingsController extends Controller
         // Checkbox-style settings are simply absent from the request when unchecked
         $request->merge([
             'offer_popup_active' => $request->has('offer_popup_active') ? 1 : 0,
+            'mid_ad_open_new_tab' => $request->has('mid_ad_open_new_tab') ? 1 : 0,
         ]);
 
+        $reelExclude = [];
+        for ($rIdx = 1; $rIdx <= 7; $rIdx++) {
+            $reelExclude[] = "instagram_reel_video_{$rIdx}";
+            $reelExclude[] = "remove_instagram_reel_video_{$rIdx}";
+        }
+
         foreach (
-            $request->except([
+            $request->except(array_merge([
                 '_token',
                 'site_logo',
                 'site_favicon',
                 'offer_popup_image',
-            ]) as $key => $value
+                'mid_ad_desktop_image',
+                'mid_ad_mobile_image',
+                'remove_mid_ad_desktop_image',
+                'remove_mid_ad_mobile_image',
+            ], $reelExclude)) as $key => $value
         ) {
 
             $group = 'general';
@@ -120,6 +134,56 @@ class SettingsController extends Controller
                     'group' => 'offers',
                 ]
             );
+        }
+
+        // Mid-Page Ads Banner (Desktop & Mobile)
+        foreach (['mid_ad_desktop_image', 'mid_ad_mobile_image'] as $adField) {
+            if ($request->boolean("remove_{$adField}")) {
+                $existingAd = Setting::where('key', $adField)->value('value');
+                if ($existingAd && \Illuminate\Support\Facades\Storage::disk('public')->exists($existingAd)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($existingAd);
+                }
+                Setting::updateOrCreate(['key' => $adField], ['value' => '', 'group' => 'general']);
+            }
+            if ($request->hasFile($adField)) {
+                $request->validate([
+                    $adField => 'image|max:5120',
+                ]);
+                $adPath = $this->imageService->store($request->file($adField), 'settings/ads');
+                Setting::updateOrCreate(
+                    ['key' => $adField],
+                    ['value' => $adPath, 'group' => 'general']
+                );
+            }
+        }
+
+        // Instagram Reel MP4 Video Uploads (1-7)
+        for ($rIdx = 1; $rIdx <= 7; $rIdx++) {
+            $field = "instagram_reel_video_{$rIdx}";
+            $removeField = "remove_instagram_reel_video_{$rIdx}";
+
+            if ($request->boolean($removeField)) {
+                $existing = Setting::where('key', $field)->value('value');
+                if ($existing && \Illuminate\Support\Facades\Storage::disk('public')->exists($existing)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($existing);
+                }
+                Setting::updateOrCreate(['key' => $field], ['value' => '', 'group' => 'general']);
+            }
+
+            if ($request->hasFile($field)) {
+                $request->validate([
+                    $field => 'file|mimes:mp4,webm,mov,m4v|max:10240',
+                ]);
+                $existing = Setting::where('key', $field)->value('value');
+                if ($existing && \Illuminate\Support\Facades\Storage::disk('public')->exists($existing)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($existing);
+                }
+                $videoPath = $request->file($field)->store('reels', 'public');
+                Setting::updateOrCreate(
+                    ['key' => $field],
+                    ['value' => $videoPath, 'group' => 'general']
+                );
+            }
         }
 
         return back()->with(

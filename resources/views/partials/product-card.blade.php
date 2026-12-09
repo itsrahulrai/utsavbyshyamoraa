@@ -35,9 +35,9 @@
             @endif
 
             <div class="utsav-price-row">
-                <span class="price-current">₹{{ number_format($product->effective_price, 2) }}</span>
+                <span class="price-current">₹{{ number_format($product->effective_price, 0) }}</span>
                 @if ($product->sale_price && $product->sale_price < $product->price)
-                    <span class="price-original">₹{{ number_format($product->price, 2) }}</span>
+                    <span class="price-original">₹{{ number_format($product->price, 0) }}</span>
                 @endif
             </div>
 
@@ -46,12 +46,17 @@
                     @php
                         $inCartQty = (int) optional(app(\App\Services\CartService::class)->getItems()->firstWhere('product_id', $product->id))->quantity;
                     @endphp
-                    <button class="utsav-bag-cta btn-add-to-cart" data-product-id="{{ $product->id }}"
-                        title="Add to Bag" aria-label="Add to Bag">
-                        <i class="bi bi-bag"></i>
-                        <span>Add to Bag</span>
-                        <span class="utsav-bag-count {{ $inCartQty > 0 ? '' : 'd-none' }}" data-product-badge="{{ $product->id }}">{{ $inCartQty }}</span>
-                    </button>
+                    <div class="utsav-card-cta-row">
+                        <button type="button" class="utsav-bag-icon-btn btn-add-to-cart" data-product-id="{{ $product->id }}"
+                            title="Add to Bag" aria-label="Add to Bag">
+                            <i class="bi bi-bag"></i>
+                            <span class="utsav-bag-mini-badge {{ $inCartQty > 0 ? '' : 'd-none' }}" data-product-badge="{{ $product->id }}">{{ $inCartQty }}</span>
+                        </button>
+                        <button type="button" class="utsav-bag-cta btn-buy-now" data-product-id="{{ $product->id }}"
+                            title="Buy Now" aria-label="Buy Now">
+                            <span>Buy Now</span>
+                        </button>
+                    </div>
                 @else
                     <button class="utsav-bag-cta is-soldout" disabled>Sold Out</button>
                 @endif

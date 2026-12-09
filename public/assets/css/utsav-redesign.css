@@ -3998,3 +3998,778 @@ body {
 }
 
 
+
+
+/* =====================================================================
+   LUXURY PRODUCT DETAIL PAGE (PDP)
+   ===================================================================== */
+.utsav-pdp-gallery-sticky {
+    position: sticky;
+    top: 86px;
+    background: linear-gradient(155deg, #FBF7F0 0%, #F3E7D3 100%);
+    border: 1px solid #E5D4B8;
+    border-radius: 14px;
+    padding: 12px;
+}
+
+.utsav-pdp-main-frame {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #E9DAC0;
+    background: #FFFFFF;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.utsav-pdp-main-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.utsav-pdp-main-frame:hover img {
+    transform: scale(1.04);
+}
+
+.utsav-pdp-off-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    background: #372109;
+    color: #F3D9A4;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 5px 11px;
+    border-radius: 5px;
+    text-transform: uppercase;
+}
+
+.utsav-pdp-wish-float {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #E5D6BE;
+    background: rgba(255, 255, 255, 0.94);
+    color: #372109;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.utsav-pdp-wish-float:hover {
+    border-color: #9E6E24;
+    transform: scale(1.06);
+}
+
+.utsav-pdp-thumbs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.utsav-pdp-thumbs::-webkit-scrollbar {
+    display: none;
+}
+
+.utsav-pdp-thumbs .thumb-item {
+    width: 66px;
+    height: 66px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid #EAE0D0;
+    background: #FAF6F0;
+    transition: border-color 0.2s ease;
+}
+
+.utsav-pdp-thumbs .thumb-item.active {
+    border-color: #372109;
+}
+
+.utsav-pdp-thumbs .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.utsav-pdp-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9E6E24;
+    margin-bottom: 6px;
+}
+
+.utsav-pdp-eyebrow a {
+    color: #9E6E24;
+    text-decoration: none;
+}
+
+.utsav-pdp-eyebrow a:hover {
+    color: #372109;
+}
+
+.utsav-pdp-title {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: clamp(1.42rem, 2.3vw, 1.92rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.24;
+    color: #241406 !important;
+    margin: 0 0 16px;
+}
+
+.utsav-pdp-stars {
+    color: #D99B26;
+    font-size: 0.9rem;
+    display: inline-flex;
+    gap: 2px;
+}
+
+.utsav-pdp-review-cnt {
+    font-size: 0.82rem;
+    color: #7D6A54;
+    font-weight: 500;
+}
+
+.utsav-pdp-price-card {
+    background: linear-gradient(90deg, #FCF7EC 0%, #FFFFFF 100%);
+    border: 1px solid #EAE0D0;
+    border-left: 4px solid #C8963E;
+    border-radius: 0 10px 10px 0;
+    padding: 16px 18px;
+    margin-bottom: 18px !important;
+}
+
+.utsav-pdp-price-now {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #241406;
+    line-height: 1.1;
+}
+
+.utsav-pdp-price-mrp {
+    font-size: 1.05rem;
+    text-decoration: line-through;
+    color: #9E8B73;
+    font-weight: 500;
+}
+
+.utsav-pdp-save-pill {
+    background: #372109;
+    color: #F3D9A4;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.utsav-pdp-tax-note {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: #7D5211;
+    font-weight: 600;
+    background: #FAF3E6;
+    border: 1px solid #EAD9BC;
+    padding: 5px 11px;
+    border-radius: 5px;
+}
+
+.utsav-pdp-short-desc {
+    color: #4E3E2D;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    margin-bottom: 22px;
+}
+
+.utsav-pdp-variant-box {
+    background: #FAF6F0;
+    border: 1px solid #EAE0D0;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.utsav-pdp-var-group {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #EAE0D0;
+}
+
+.utsav-pdp-var-group:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.utsav-pdp-var-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7D684E;
+    margin-bottom: 10px;
+}
+
+.utsav-pdp-var-label span {
+    color: #372109;
+}
+
+.utsav-var-pill {
+    min-width: 58px;
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 1px solid #DED0BC;
+    background: #FFFFFF;
+    color: #372109;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.utsav-var-pill.active {
+    background: #372109;
+    border-color: #372109;
+    color: #F3D9A4;
+}
+
+.utsav-color-swatch {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1.5px #D6C4A6;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.utsav-color-swatch.active {
+    box-shadow: 0 0 0 2px #372109;
+    transform: scale(1.06);
+}
+
+.utsav-color-swatch i {
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+}
+
+.utsav-pdp-cta-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px !important;
+}
+
+.utsav-pdp-qty-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #DFD0B8;
+    background: #FFFFFF;
+    border-radius: 6px;
+    height: 44px;
+    overflow: hidden;
+}
+
+.utsav-pdp-qty-box button {
+    width: 38px;
+    height: 100%;
+    border: 0;
+    background: #FAF6F0;
+    color: #372109;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.utsav-pdp-qty-box button:hover {
+    background: #F1E5D2;
+}
+
+.utsav-pdp-qty-box input {
+    width: 46px;
+    height: 100%;
+    border: 0;
+    outline: none !important;
+    box-shadow: none !important;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #241406;
+    background: #FFFFFF;
+    -moz-appearance: textfield;
+}
+
+.utsav-pdp-qty-box input::-webkit-outer-spin-button,
+.utsav-pdp-qty-box input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.utsav-pdp-btn-cart {
+    flex: 1;
+    min-width: 135px;
+    height: 44px;
+    border-radius: 6px;
+    border: 1.5px solid #372109 !important;
+    background: #FFFFFF !important;
+    color: #372109 !important;
+    box-shadow: none !important;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.utsav-pdp-btn-cart:hover {
+    background: #372109 !important;
+    border-color: #372109 !important;
+    color: #F3D9A4 !important;
+}
+
+.utsav-pdp-btn-buy {
+    flex: 1.15;
+    min-width: 145px;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #986620 0%, #825314 100%);
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(130, 83, 20, 0.24);
+    transition: all 0.2s ease;
+}
+
+.utsav-pdp-btn-buy:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+
+.utsav-pdp-btn-soldout {
+    height: 44px;
+    border: 1px solid #DDD5CA;
+    border-radius: 6px;
+    background: #F4EFE7;
+    color: #8E7F6C;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+}
+
+.utsav-pdp-ready-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ECF8F1;
+    border: 1px solid #C6E7D3;
+    color: #16794C;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.utsav-pdp-offer-strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #F0FBF4 0%, #DCF4E6 100%);
+    border: 1.5px dashed #1D8A56;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px !important;
+    color: #133824;
+}
+
+.utsav-pdp-offer-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1E925B 0%, #11623B 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(17, 98, 59, 0.25);
+}
+
+.utsav-pdp-offer-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.utsav-pdp-offer-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #157347;
+    margin-bottom: 2px;
+}
+
+.utsav-pdp-offer-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0F2E1D;
+    line-height: 1.25;
+}
+
+.utsav-pdp-offer-title strong {
+    color: #B4690E;
+    font-weight: 800;
+}
+
+.utsav-pdp-offer-sub {
+    font-size: 0.76rem;
+    color: #365945;
+    margin-top: 2px;
+}
+
+.utsav-pdp-offer-badge {
+    background: linear-gradient(135deg, #16794C 0%, #0E5A38 100%);
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 5px 11px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.utsav-pdp-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px !important;
+}
+
+.utsav-pdp-trust-item {
+    background: #FFFFFF;
+    border: 1px solid #E5D6BE;
+    border-top: 2px solid #C8963E;
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.utsav-pdp-trust-item:hover {
+    transform: translateY(-2px);
+    border-color: #9E6E24;
+}
+
+.utsav-pdp-trust-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #372109;
+    border: 0;
+    color: #F3D9A4 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.utsav-pdp-trust-ico i {
+    color: #F3D9A4 !important;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.utsav-pdp-trust-item span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #372109;
+    line-height: 1.25;
+}
+
+.utsav-pdp-trust-item span small {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: #7D6A54;
+    margin-top: 1px;
+}
+
+.utsav-pdp-meta-box {
+    background: #FFFFFF;
+    border: 1px solid #EAE0D0;
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.utsav-pdp-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #F4EDE2;
+    font-size: 0.82rem;
+}
+
+.utsav-pdp-meta-row:last-child {
+    border-bottom: 0;
+}
+
+.utsav-pdp-meta-k {
+    color: #7D6A54;
+    font-weight: 600;
+}
+
+.utsav-pdp-meta-v {
+    color: #241406;
+    font-weight: 700;
+    text-align: right;
+}
+
+.utsav-pdp-stock-ok {
+    color: #16794C;
+}
+
+.utsav-pdp-stock-no {
+    color: #C93B3B;
+}
+
+.utsav-pdp-tabs-card {
+    background: #FFFFFF;
+    border: 1px solid #EAE0D0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.utsav-pdp-tabs {
+    background: #FAF6F0;
+    border-bottom: 1px solid #EAE0D0;
+    padding: 8px 12px;
+    gap: 8px;
+}
+
+.utsav-pdp-tabs .nav-link {
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: #6B5742;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 9px 18px;
+}
+
+.utsav-pdp-tabs .nav-link.active {
+    background: #372109 !important;
+    color: #F3D9A4 !important;
+}
+
+.utsav-pdp-desc-body {
+    color: #4A3928;
+    font-size: 0.92rem;
+    line-height: 1.75;
+}
+
+.utsav-pdp-review-form-box {
+    background: #FAF6F0;
+    border: 1px solid #EAE0D0;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.utsav-pdp-mob-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1045;
+    background: #FFFFFF;
+    border-top: 1px solid #E5D7C2;
+    box-shadow: 0 -6px 22px rgba(36, 20, 6, 0.10);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.utsav-pdp-mob-price {
+    min-width: 78px;
+    line-height: 1.1;
+}
+
+.utsav-pdp-mob-price small {
+    display: block;
+    font-size: 0.66rem;
+    color: #7D6A54;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.utsav-pdp-mob-price strong {
+    font-size: 1.05rem;
+    color: #241406;
+    font-weight: 800;
+}
+
+.utsav-pdp-mob-bar .utsav-pdp-btn-cart,
+.utsav-pdp-mob-bar .utsav-pdp-btn-buy {
+    height: 40px;
+    min-width: 0;
+    font-size: 0.74rem;
+    padding: 0 10px;
+}
+
+@media (max-width: 767.98px) {
+    .utsav-pdp-gallery-sticky {
+        position: static;
+    }
+
+    .utsav-pdp-ready-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ECF8F1;
+    border: 1px solid #C6E7D3;
+    color: #16794C;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.utsav-pdp-offer-strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #F0FBF4 0%, #DCF4E6 100%);
+    border: 1.5px dashed #1D8A56;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px !important;
+    color: #133824;
+}
+
+.utsav-pdp-offer-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1E925B 0%, #11623B 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(17, 98, 59, 0.25);
+}
+
+.utsav-pdp-offer-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.utsav-pdp-offer-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #157347;
+    margin-bottom: 2px;
+}
+
+.utsav-pdp-offer-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0F2E1D;
+    line-height: 1.25;
+}
+
+.utsav-pdp-offer-title strong {
+    color: #B4690E;
+    font-weight: 800;
+}
+
+.utsav-pdp-offer-sub {
+    font-size: 0.76rem;
+    color: #365945;
+    margin-top: 2px;
+}
+
+.utsav-pdp-offer-badge {
+    background: linear-gradient(135deg, #16794C 0%, #0E5A38 100%);
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 5px 11px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.utsav-pdp-trust-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .utsav-pdp-price-now {
+        font-size: 1.55rem;
+    }
+
+    body {
+        padding-bottom: 62px;
+    }
+}

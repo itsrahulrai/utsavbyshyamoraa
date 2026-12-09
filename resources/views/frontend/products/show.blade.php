@@ -7,39 +7,58 @@
 @section('og_image', $product->thumbnail_url)
 
 @section('content')
+@php
+    $fmtPrice = fn($v) => ((float) $v == floor((float) $v)) ? number_format((float) $v, 0) : number_format((float) $v, 2);
+@endphp
+
 <div class="breadcrumb-kkt">
     <div class="container">
         <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-0" style="font-size:.84rem;">
-                <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('shop.category', $product->category->slug) }}">{{ $product->category->name }}</a></li>
-                <li class="breadcrumb-item active">{{ Str::limit($product->name, 40) }}</li>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="{{ route('home') }}"><i class="bi bi-house-door-fill me-1"></i>Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('shop.category', $product->category->slug) }}">{{ $product->category->name }}</a>
+                </li>
+                <li class="breadcrumb-item active">{{ Str::limit($product->name, 34) }}</li>
             </ol>
         </nav>
     </div>
 </div>
 
-<section class="py-4">
+<section class="py-3 py-md-4 pb-5">
     <div class="container">
-        <div class="row g-5">
-            {{-- Images --}}
-            <div class="col-lg-5">
-                <div class="position-sticky" style="top: 80px;">
-                    <div style="border-radius:16px;overflow:hidden;border:1px solid #e9ecef;background:#f8f9fa;aspect-ratio:1;" class="mb-3">
+        <div class="row g-4 g-lg-5 align-items-start">
+            {{-- Product Gallery --}}
+            <div class="col-lg-6">
+                <div class="utsav-pdp-gallery-sticky">
+                    <div class="utsav-pdp-main-frame mb-3">
+                        @if($product->sale_price && $product->sale_price < $product->price)
+                            <span class="utsav-pdp-off-badge">{{ $product->discount_percent }}% OFF</span>
+                        @endif
+
+                        @auth
+                            @php $isWished = auth()->user()->wishlists()->where('product_id', $product->id)->exists(); @endphp
+                            <button type="button" class="utsav-pdp-wish-float btn-wishlist"
+                                    data-product-id="{{ $product->id }}" title="Add to Wishlist" aria-label="Add to Wishlist">
+                                <i class="bi bi-heart{{ $isWished ? '-fill text-danger' : '' }}"></i>
+                            </button>
+                        @endauth
+
                         <img id="main-image" src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}"
-                             onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';"
-                             style="width:100%;height:100%;object-fit:contain;cursor:zoom-in;transition:transform .3s;"
-                             onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                             onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
                     </div>
-                    <div class="d-flex gap-2 flex-wrap" id="image-thumbnails">
-                        <div class="thumb-item active" onclick="changeImage('{{ $product->thumbnail_url }}', this)"
-                             style="width:64px;height:64px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid var(--kkt-primary);">
-                            <img src="{{ $product->thumbnail_url }}" style="width:100%;height:100%;object-fit:cover;"  onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
+
+                    <div class="utsav-pdp-thumbs" id="image-thumbnails">
+                        <div class="thumb-item active" onclick="changeImage('{{ $product->thumbnail_url }}', this)">
+                            <img src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}"
+                                 onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
                         </div>
                         @foreach($product->images as $img)
-                        <div class="thumb-item" onclick="changeImage('{{ $img->url }}', this)"
-                             style="width:64px;height:64px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid #e9ecef;">
-                            <img src="{{ $img->url }}"  style="width:100%;height:100%;object-fit:cover;">
+                        <div class="thumb-item" onclick="changeImage('{{ $img->url }}', this)">
+                            <img src="{{ $img->url }}" alt="{{ $product->name }}"
+                                 onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
                         </div>
                         @endforeach
                     </div>
@@ -47,62 +66,81 @@
             </div>
 
             {{-- Product Info --}}
-            <div class="col-lg-7">
-                <div style="font-size:.82rem;color:var(--kkt-muted);margin-bottom:6px;">
-                    <a href="{{ route('shop.category', $product->category->slug) }}" style="color:var(--kkt-primary);text-decoration:none;">{{ $product->category->name }}</a>
-                    @if($product->subcategory)
-                        <span class="mx-1">/</span>
-                        <a href="{{ route('shop.subcategory', [$product->category->slug, $product->subcategory->slug]) }}" style="color:var(--kkt-primary);text-decoration:none;">{{ $product->subcategory->name }}</a>
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <div class="utsav-pdp-eyebrow mb-0">
+                        <a href="{{ route('shop.category', $product->category->slug) }}">{{ $product->category->name }}</a>
+                        @if($product->subcategory)
+                            <span class="mx-1">&bull;</span>
+                            <a href="{{ route('shop.subcategory', [$product->category->slug, $product->subcategory->slug]) }}">{{ $product->subcategory->name }}</a>
+                        @endif
+                    </div>
+                    @if($product->isInStock())
+                        <span class="utsav-pdp-ready-pill"><i class="bi bi-patch-check-fill"></i> Ready to Ship</span>
                     @endif
                 </div>
 
-                <h1 style="font-size:1.7rem;font-weight:800;color:var(--kkt-dark);">{{ $product->name }}</h1>
+                <h1 class="utsav-pdp-title">{{ $product->name }}</h1>
 
                 {{-- Rating --}}
                 @if($product->reviews->count() > 0)
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <div class="text-warning">
+                    <div class="utsav-pdp-stars">
                         @for($i = 1; $i <= 5; $i++)
-                        <i class="bi bi-star{{ $i <= round($product->avg_rating) ? '-fill' : '' }}"></i>
+                            <i class="bi bi-star{{ $i <= round($product->avg_rating) ? '-fill' : '' }}"></i>
                         @endfor
                     </div>
-                    <span style="font-size:.88rem;color:#6c757d;">({{ $product->reviews->count() }} reviews)</span>
+                    <a href="#productTabs" onclick="document.querySelector('[data-bs-target=&quot;#reviews&quot;]')?.click();" class="utsav-pdp-review-cnt text-decoration-none">
+                        {{ number_format($product->avg_rating, 1) }} &bull; {{ $product->reviews->count() }} {{ Str::plural('review', $product->reviews->count()) }}
+                    </a>
                 </div>
                 @endif
 
-                {{-- Price --}}
-                <div class="mb-4">
-                    <span id="display-price" style="font-size:2rem;font-weight:900;color:var(--kkt-primary);">
-                        ₹{{ number_format($product->effective_price, 2) }}
-                    </span>
-                    @if($product->sale_price && $product->sale_price < $product->price)
-                    <span style="font-size:1.1rem;text-decoration:line-through;color:#6c757d;margin-left:10px;">₹{{ number_format($product->price, 2) }}</span>
-                    <span class="badge-discount ms-2">{{ $product->discount_percent }}% OFF</span>
-                    @endif
+                {{-- Price Box --}}
+                <div class="utsav-pdp-price-card mb-3">
+                    <div class="d-flex align-items-baseline flex-wrap gap-2">
+                        <span id="display-price" class="utsav-pdp-price-now">&#8377;{{ $fmtPrice($product->effective_price) }}</span>
+                        @if($product->sale_price && $product->sale_price < $product->price)
+                            <span class="utsav-pdp-price-mrp">&#8377;{{ $fmtPrice($product->price) }}</span>
+                            <span class="utsav-pdp-save-pill">Save {{ $product->discount_percent }}%</span>
+                        @endif
+                    </div>
+                    <div class="utsav-pdp-tax-note">
+                        <i class="bi bi-check2-circle"></i> Inclusive of all taxes &bull; Extra surprise gift on &#8377;999+
+                    </div>
+                </div>
+
+                <div class="utsav-pdp-offer-strip mb-3">
+                    <span class="utsav-pdp-offer-ico"><i class="bi bi-gift-fill"></i></span>
+                    <div class="utsav-pdp-offer-copy">
+                        <span class="utsav-pdp-offer-tag"><i class="bi bi-stars me-1"></i>Complimentary Gift</span>
+                        <div class="utsav-pdp-offer-title">Free Jewellery Gift Worth <strong>&#8377;499</strong></div>
+                        <div class="utsav-pdp-offer-sub">Unlocked automatically on orders above &#8377;999</div>
+                    </div>
+                    <span class="utsav-pdp-offer-badge">FREE</span>
                 </div>
 
                 @if($product->short_description)
-                <p style="color:#555;line-height:1.8;margin-bottom:20px;">{{ $product->short_description }}</p>
+                <p class="utsav-pdp-short-desc">{{ $product->short_description }}</p>
                 @endif
 
                 {{-- Variants --}}
                 @if($product->variants->count())
-                <div class="mb-4 p-3" style="background:#faf9f6;border:1px solid #eee;border-radius:14px;">
+                <div class="utsav-pdp-variant-box mb-4">
                     @php $colors   = $product->variants->whereNotNull('color')->unique('color'); @endphp
                     @php $sizes    = $product->variants->whereNotNull('size')->unique('size'); @endphp
                     @php $metals   = $product->variants->whereNotNull('metal')->unique('metal'); @endphp
                     @php $purities = $product->variants->whereNotNull('purity')->unique('purity'); @endphp
 
                     @if($metals->count())
-                    <div class="mb-3 pb-3" style="border-bottom:1px solid #eee;">
-                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
-                            Metal &nbsp;<span id="selected-metal" style="color:#2E6F40;">{{ $metals->first()->metal }}</span>
+                    <div class="utsav-pdp-var-group">
+                        <div class="utsav-pdp-var-label">
+                            Metal: <span id="selected-metal">{{ $metals->first()->metal }}</span>
                         </div>
                         <div class="d-flex gap-2 flex-wrap" id="metal-buttons">
                             @foreach($metals as $variant)
-                            <button type="button" class="variant-metal-btn {{ $loop->first ? 'active' : '' }}"
-                                    data-metal="{{ $variant->metal }}"
-                                    style="min-width:76px;padding:8px 18px;border-radius:24px;border:1.5px solid {{ $loop->first ? '#2E6F40' : '#ddd' }};background:{{ $loop->first ? '#2E6F40' : '#fff' }};color:{{ $loop->first ? '#fff' : '#444' }};font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;">
+                            <button type="button" class="utsav-var-pill variant-metal-btn {{ $loop->first ? 'active' : '' }}"
+                                    data-metal="{{ $variant->metal }}">
                                 {{ $variant->metal }}
                             </button>
                             @endforeach
@@ -111,15 +149,14 @@
                     @endif
 
                     @if($purities->count())
-                    <div class="mb-3 pb-3" style="border-bottom:1px solid #eee;">
-                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
-                            Purity &nbsp;<span id="selected-purity" style="color:#2E6F40;">{{ $purities->first()->purity }}</span>
+                    <div class="utsav-pdp-var-group">
+                        <div class="utsav-pdp-var-label">
+                            Purity: <span id="selected-purity">{{ $purities->first()->purity }}</span>
                         </div>
                         <div class="d-flex gap-2 flex-wrap" id="purity-buttons">
                             @foreach($purities as $variant)
-                            <button type="button" class="variant-purity-btn {{ $loop->first ? 'active' : '' }}"
-                                    data-purity="{{ $variant->purity }}"
-                                    style="min-width:64px;padding:8px 18px;border-radius:24px;border:1.5px solid {{ $loop->first ? '#2E6F40' : '#ddd' }};background:{{ $loop->first ? '#2E6F40' : '#fff' }};color:{{ $loop->first ? '#fff' : '#444' }};font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;">
+                            <button type="button" class="utsav-var-pill variant-purity-btn {{ $loop->first ? 'active' : '' }}"
+                                    data-purity="{{ $variant->purity }}">
                                 {{ $variant->purity }}
                             </button>
                             @endforeach
@@ -128,18 +165,18 @@
                     @endif
 
                     @if($colors->count())
-                    <div class="mb-3 pb-3" style="border-bottom:1px solid #eee;">
-                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
-                            Color &nbsp;<span id="selected-color" style="color:#2E6F40;">{{ $colors->first()->color }}</span>
+                    <div class="utsav-pdp-var-group">
+                        <div class="utsav-pdp-var-label">
+                            Color: <span id="selected-color">{{ $colors->first()->color }}</span>
                         </div>
                         <div class="d-flex gap-3 flex-wrap">
                             @foreach($colors as $variant)
-                            <button type="button" class="variant-color-btn {{ $loop->first ? 'active' : '' }}"
+                            <button type="button" class="utsav-color-swatch variant-color-btn {{ $loop->first ? 'active' : '' }}"
                                     data-color="{{ $variant->color }}"
                                     title="{{ $variant->color }}"
-                                    style="position:relative;width:36px;height:36px;border-radius:50%;background:{{ $variant->color_hex ?? '#ccc' }};border:2px solid #fff;box-shadow:0 0 0 {{ $loop->first ? '2px #2E6F40' : '1.5px #ddd' }};cursor:pointer;transition:box-shadow .18s;display:flex;align-items:center;justify-content:center;">
+                                    style="background:{{ $variant->color_hex ?? '#ccc' }};">
                                 @if($loop->first)
-                                <i class="bi bi-check-lg" style="color:#fff;font-size:.9rem;text-shadow:0 0 2px rgba(0,0,0,.4);"></i>
+                                    <i class="bi bi-check-lg"></i>
                                 @endif
                             </button>
                             @endforeach
@@ -148,15 +185,14 @@
                     @endif
 
                     @if($sizes->count())
-                    <div>
-                        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:10px;">
-                            Size &nbsp;<span id="selected-size" style="color:#2E6F40;">—</span>
+                    <div class="utsav-pdp-var-group border-0 pb-0 mb-0">
+                        <div class="utsav-pdp-var-label">
+                            Size: <span id="selected-size">&mdash;</span>
                         </div>
                         <div class="d-flex gap-2 flex-wrap" id="size-buttons">
                             @foreach($sizes as $variant)
-                            <button type="button" class="variant-size-btn"
-                                    data-size="{{ $variant->size }}"
-                                    style="min-width:44px;padding:8px 14px;border-radius:24px;border:1.5px solid #ddd;background:#fff;color:#444;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;">
+                            <button type="button" class="utsav-var-pill variant-size-btn"
+                                    data-size="{{ $variant->size }}">
                                 {{ $variant->size }}
                             </button>
                             @endforeach
@@ -166,170 +202,161 @@
                 </div>
                 @endif
 
-                {{-- Quantity + Add to Cart --}}
-                <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
-                    <div class="d-flex align-items-center border rounded" style="border-radius:10px!important;overflow:hidden;">
-                        <button onclick="changeQty(-1)" class="btn btn-light" style="padding:10px 16px;border:none;">−</button>
-                        <input type="number" id="qty-input" value="1" min="1" max="{{ $product->stock ?: 99 }}"
-                               style="width:60px;text-align:center;border:none;outline:none;font-weight:700;">
-                        <button onclick="changeQty(1)" class="btn btn-light" style="padding:10px 16px;border:none;">+</button>
+                {{-- Quantity + Add to Cart + Buy Now --}}
+                <div class="utsav-pdp-cta-wrap mb-4">
+                    @php
+                        $firstVarStock = $product->variants->count() ? ($product->variants->first()->stock ?? null) : null;
+                        $resolvedStock = $firstVarStock !== null && (int) $firstVarStock > 0
+                            ? (int) $firstVarStock
+                            : ((int) $product->stock > 0 ? (int) $product->stock : (int) $product->variants->max('stock'));
+                        $maxQty = $product->manage_stock ? max(1, $resolvedStock ?: 99) : 99;
+                    @endphp
+                    <div class="utsav-pdp-qty-box">
+                        <button type="button" onclick="changeQty(-1)" aria-label="Decrease quantity">&minus;</button>
+                        <input type="number" id="qty-input" value="1" min="1" max="{{ $maxQty }}" aria-label="Quantity">
+                        <button type="button" onclick="changeQty(1)" aria-label="Increase quantity">+</button>
                     </div>
 
                     @if($product->isInStock())
-                    <button id="main-add-to-cart" class="btn btn-primary px-4 py-2 btn-add-to-cart"
-                            data-product-id="{{ $product->id }}"
-                            style="border-radius:14px;font-weight:700;font-size:1rem;background:linear-gradient(135deg,#573701,#a87110);border:none;box-shadow:0 8px 18px rgba(87,55,1,.25);">
-                        <i class="bi bi-bag me-2"></i>Add to Cart
+                    <button id="main-add-to-cart" type="button" class="utsav-pdp-btn-cart"
+                            data-product-id="{{ $product->id }}">
+                        <i class="bi bi-bag-plus"></i>
+                        <span>Add to Bag</span>
+                    </button>
+
+                    <button id="main-buy-now" type="button" class="utsav-pdp-btn-buy"
+                            data-product-id="{{ $product->id }}">
+                        <span>Buy Now</span>
+                        <i class="bi bi-arrow-right"></i>
                     </button>
                     @else
-                    <button class="btn btn-secondary px-4 py-2 flex-grow-1" disabled style="border-radius:10px;">
+                    <button class="utsav-pdp-btn-soldout flex-grow-1" disabled>
                         Out of Stock
                     </button>
                     @endif
+                </div>
 
-                    @auth
-                    <button class="btn btn-outline-secondary btn-wishlist py-2 px-3"
-                            data-product-id="{{ $product->id }}"
-                            style="border-radius:10px;" title="Add to Wishlist">
-                        <i class="bi bi-heart{{ auth()->user()->wishlists()->where('product_id', $product->id)->exists() ? '-fill' : '' }}"></i>
-                    </button>
-                    @endauth
+                {{-- Trust Highlights --}}
+                <div class="utsav-pdp-trust-grid mb-4">
+                    <div class="utsav-pdp-trust-item">
+                        <span class="utsav-pdp-trust-ico"><i class="bi bi-gem"></i></span>
+                        <span>Handcrafted<small>Fine Detailing</small></span>
+                    </div>
+                    <div class="utsav-pdp-trust-item">
+                        <span class="utsav-pdp-trust-ico"><i class="bi bi-truck"></i></span>
+                        <span>Fast Dispatch<small>Within 24 Hours</small></span>
+                    </div>
+                    <div class="utsav-pdp-trust-item">
+                        <span class="utsav-pdp-trust-ico"><i class="bi bi-shield-check"></i></span>
+                        <span>COD Available<small>100% Secure Pay</small></span>
+                    </div>
+                    <div class="utsav-pdp-trust-item">
+                        <span class="utsav-pdp-trust-ico"><i class="bi bi-arrow-repeat"></i></span>
+                        <span>Easy Returns<small>7-Day Policy</small></span>
+                    </div>
                 </div>
 
                 {{-- Product Meta --}}
-                <div style="border-top:1px solid #e9ecef;padding-top:16px;font-size:.85rem;color:#555;line-height:2;">
-                    <div><span style="font-weight:600;color:var(--kkt-dark);">SKU:</span> {{ $product->sku }}</div>
-                    <div><span style="font-weight:600;color:var(--kkt-dark);">Category:</span> {{ $product->category->name }}</div>
-                    <div>
-                        <span style="font-weight:600;color:var(--kkt-dark);">Availability:</span>
-                        @if($product->isInStock())
-                        <span style="color:#198754;font-weight:600;">✓ In Stock</span>
-                        @else
-                        <span style="color:#dc3545;font-weight:600;">✗ Out of Stock</span>
-                        @endif
+                <div class="utsav-pdp-meta-box">
+                    <div class="utsav-pdp-meta-row">
+                        <span class="utsav-pdp-meta-k">SKU</span>
+                        <span class="utsav-pdp-meta-v">{{ $product->sku }}</span>
+                    </div>
+                    <div class="utsav-pdp-meta-row">
+                        <span class="utsav-pdp-meta-k">Category</span>
+                        <span class="utsav-pdp-meta-v">{{ $product->category->name }}</span>
+                    </div>
+                    <div class="utsav-pdp-meta-row">
+                        <span class="utsav-pdp-meta-k">Availability</span>
+                        <span class="utsav-pdp-meta-v">
+                            @if($product->isInStock())
+                                <span class="utsav-pdp-stock-ok"><i class="bi bi-check-circle-fill me-1"></i>In Stock</span>
+                            @else
+                                <span class="utsav-pdp-stock-no"><i class="bi bi-x-circle-fill me-1"></i>Out of Stock</span>
+                            @endif
+                        </span>
                     </div>
                     @if($product->tags)
-                    <div><span style="font-weight:600;color:var(--kkt-dark);">Tags:</span> {{ implode(', ', $product->tags) }}</div>
+                    <div class="utsav-pdp-meta-row">
+                        <span class="utsav-pdp-meta-k">Tags</span>
+                        <span class="utsav-pdp-meta-v">{{ implode(', ', $product->tags) }}</span>
+                    </div>
                     @endif
                 </div>
             </div>
         </div>
 
         {{-- Description & Reviews Tabs --}}
-        <div class="row mt-5">
+        <div class="row mt-4 mt-md-5">
             <div class="col-12">
-                <ul class="nav nav-tabs" id="productTabs">
-                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#description">Description</button></li>
-                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#reviews">Reviews ({{ $product->reviews->count() }})</button></li>
-                </ul>
-                <div class="tab-content border border-top-0 rounded-bottom p-4">
-                    <div class="tab-pane fade show active" id="description">
-                        {!! $product->description ?? '<p>No description available.</p>' !!}
-                    </div>
-                    <div class="tab-pane fade" id="reviews">
-                        {{-- Add Review Form --}}
-                            @auth
-
-                            <div class="border rounded-4 p-4 mb-4 bg-light">
-
-                                <h5 class="fw-bold mb-3">
-                                    Write a Review
-                                </h5>
-
-                                <form action="{{ route('reviews.store', $product->id) }}" method="POST">
-
-                                    @csrf
-
-                                    {{-- Rating --}}
-                                    <div class="mb-3">
-
-                                        <label class="form-label fw-semibold">
-                                            Rating
-                                        </label>
-
-                                        <select name="rating" class="form-select" required>
-                                            <option value="">Select Rating</option>
-                                            <option value="5">★★★★★ (5)</option>
-                                            <option value="4">★★★★☆ (4)</option>
-                                            <option value="3">★★★☆☆ (3)</option>
-                                            <option value="2">★★☆☆☆ (2)</option>
-                                            <option value="1">★☆☆☆☆ (1)</option>
-                                        </select>
-
-                                    </div>
-
-                                    {{-- Title --}}
-                                    <div class="mb-3">
-
-                                        <label class="form-label fw-semibold">
-                                            Review Title
-                                        </label>
-
-                                        <input
-                                            type="text"
-                                            name="title"
-                                            class="form-control"
-                                            placeholder="Enter review title"
-                                        >
-
-                                    </div>
-
-                                    {{-- Review --}}
-                                    <div class="mb-3">
-
-                                        <label class="form-label fw-semibold">
-                                            Your Review
-                                        </label>
-
-                                        <textarea
-                                            name="body"
-                                            rows="4"
-                                            class="form-control"
-                                            placeholder="Write your review..."
-                                            required
-                                        ></textarea>
-
-                                    </div>
-
-                                    <button class="btn btn-primary px-4">
-                                        Submit Review
-                                    </button>
-
-                                </form>
-
-                            </div>
-
-                            @else
-
-                            <div class="alert alert-light border">
-                                Please
-                                <a href="{{ route('login') }}">
-                                    login
-                                </a>
-                                to write a review.
-                            </div>
-
-                            @endauth
-                        @forelse($product->reviews as $review)
-                        <div class="d-flex gap-3 border-bottom pb-3 mb-3">
-                            <img src="{{ $review->user->avatar_url }}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" alt="{{ $review->user->name }}">
-                            <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between">
-                                    <strong style="font-size:.9rem;">{{ $review->user->name }}</strong>
-                                    <span style="font-size:.78rem;color:#6c757d;">{{ $review->created_at->format('d M Y') }}</span>
-                                </div>
-                                <div class="text-warning my-1" style="font-size:.8rem;">
-                                    @for($i = 1; $i <= 5; $i++)
-                                    <i class="bi bi-star{{ $i <= $review->rating ? '-fill' : '' }}"></i>
-                                    @endfor
-                                </div>
-                                @if($review->title)<div style="font-weight:600;font-size:.88rem;">{{ $review->title }}</div>@endif
-                                <p style="font-size:.87rem;color:#555;margin-top:4px;">{{ $review->body }}</p>
-                            </div>
+                <div class="utsav-pdp-tabs-card">
+                    <ul class="nav nav-tabs utsav-pdp-tabs" id="productTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#description">Description</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#reviews">Reviews ({{ $product->reviews->count() }})</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content p-3 p-md-4">
+                        <div class="tab-pane fade show active utsav-pdp-desc-body" id="description">
+                            {!! $product->description ?? '<p class="text-muted mb-0">No description available.</p>' !!}
                         </div>
-                        @empty
-                        <p class="text-muted">No reviews yet. Be the first to review!</p>
-                        @endforelse
+                        <div class="tab-pane fade" id="reviews">
+                            @auth
+                                <div class="utsav-pdp-review-form-box mb-4">
+                                    <h5 class="fw-bold mb-3" style="color:#241406;">Write a Review</h5>
+                                    <form action="{{ route('reviews.store', $product->id) }}" method="POST">
+                                        @csrf
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Rating</label>
+                                            <select name="rating" class="form-select" required>
+                                                <option value="">Select Rating</option>
+                                                <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; (5)</option>
+                                                <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734; (4)</option>
+                                                <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734; (3)</option>
+                                                <option value="2">&#9733;&#9733;&#9734;&#9734;&#9734; (2)</option>
+                                                <option value="1">&#9733;&#9734;&#9734;&#9734;&#9734; (1)</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Review Title</label>
+                                            <input type="text" name="title" class="form-control" placeholder="Enter review title">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Your Review</label>
+                                            <textarea name="body" rows="4" class="form-control" placeholder="Write your review..." required></textarea>
+                                        </div>
+                                        <button class="utsav-filter-apply-btn px-4">Submit Review</button>
+                                    </form>
+                                </div>
+                            @else
+                                <div class="alert alert-light border mb-4">
+                                    Please <a href="{{ route('login') }}" style="color:#9E6E24;font-weight:700;">login</a> to write a review.
+                                </div>
+                            @endauth
+
+                            @forelse($product->reviews as $review)
+                            <div class="d-flex gap-3 border-bottom pb-3 mb-3">
+                                <img src="{{ $review->user->avatar_url }}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="{{ $review->user->name }}">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                                        <strong style="font-size:.9rem;color:#241406;">{{ $review->user->name }}</strong>
+                                        <span style="font-size:.76rem;color:#8A7760;">{{ $review->created_at->format('d M Y') }}</span>
+                                    </div>
+                                    <div class="utsav-pdp-stars my-1" style="font-size:.8rem;">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <i class="bi bi-star{{ $i <= $review->rating ? '-fill' : '' }}"></i>
+                                        @endfor
+                                    </div>
+                                    @if($review->title)<div style="font-weight:600;font-size:.88rem;color:#241406;">{{ $review->title }}</div>@endif
+                                    <p style="font-size:.87rem;color:#5E4D39;margin:4px 0 0;">{{ $review->body }}</p>
+                                </div>
+                            </div>
+                            @empty
+                            <p class="text-muted mb-0">No reviews yet. Be the first to review!</p>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
             </div>
@@ -338,11 +365,13 @@
         {{-- Related Products --}}
         @if($related->count())
         <div class="mt-5">
-            <div class="section-header">
-                <span class="badge-label">You May Also Like</span>
-                <h2>Related Products</h2>
+            <div class="utsav-section-bar">
+                <div class="utsav-section-bar-left">
+                    <span class="utsav-eyebrow">You May Also Like</span>
+                    <h2 class="utsav-section-heading">Related <span class="utsav-heading-gold">Pieces</span></h2>
+                </div>
             </div>
-            <div class="row g-3">
+            <div class="row g-2 g-sm-3 g-md-4">
                 @foreach($related as $p)
                     @include('partials.product-card', ['product' => $p])
                 @endforeach
@@ -351,6 +380,23 @@
         @endif
     </div>
 </section>
+
+{{-- Mobile Sticky Bottom Purchase Bar --}}
+@if($product->isInStock())
+<div class="utsav-pdp-mob-bar d-md-none">
+    <div class="utsav-pdp-mob-price">
+        <small>Price</small>
+        <strong id="mob-display-price">&#8377;{{ $fmtPrice($product->effective_price) }}</strong>
+    </div>
+    <button type="button" id="mob-add-to-cart" class="utsav-pdp-btn-cart" data-product-id="{{ $product->id }}">
+        <i class="bi bi-bag-plus"></i>
+        <span>Add</span>
+    </button>
+    <button type="button" id="mob-buy-now" class="utsav-pdp-btn-buy" data-product-id="{{ $product->id }}">
+        <span>Buy Now</span>
+    </button>
+</div>
+@endif
 
 @endsection
 
@@ -365,63 +411,73 @@
 const variants = @json($product->variants);
 let selectedVariantId = null;
 
+function formatInrShort(val) {
+    const n = parseFloat(val);
+    if (isNaN(n)) return val;
+    return (n % 1 === 0) ? Math.round(n).toLocaleString('en-IN') : n.toFixed(2);
+}
+
 function changeImage(url, el) {
     document.getElementById('main-image').src = url;
-    document.querySelectorAll('.thumb-item').forEach(t => t.style.borderColor = '#e9ecef');
-    el.style.borderColor = 'var(--kkt-primary)';
+    document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
 }
 
 function changeQty(delta) {
     const input = document.getElementById('qty-input');
-    let val = parseInt(input.value) + delta;
-    input.value = Math.max(1, val);
+    const max = parseInt(input.max || 99, 10);
+    const cur = parseInt(input.value || 1, 10);
+    if (delta > 0 && cur >= max) {
+        input.value = max;
+        if (typeof showToast === 'function') {
+            showToast('Only ' + max + ' ' + (max === 1 ? 'piece' : 'pieces') + ' available in stock', 'warning');
+        }
+        return;
+    }
+    input.value = Math.min(max, Math.max(1, cur + delta));
 }
 
-// Color selection
+document.getElementById('qty-input')?.addEventListener('change', function() {
+    const max = parseInt(this.max || 99, 10);
+    const val = parseInt(this.value || 1, 10);
+    this.value = isNaN(val) ? 1 : Math.min(max, Math.max(1, val));
+});
+
 document.querySelectorAll('.variant-color-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         document.querySelectorAll('.variant-color-btn').forEach(b => {
-            b.style.boxShadow = '0 0 0 1.5px #ddd';
+            b.classList.remove('active');
             b.innerHTML = '';
         });
-        this.style.boxShadow = '0 0 0 2px #2E6F40';
-        this.innerHTML = '<i class="bi bi-check-lg" style="color:#fff;font-size:.9rem;text-shadow:0 0 2px rgba(0,0,0,.4);"></i>';
+        this.classList.add('active');
+        this.innerHTML = '<i class="bi bi-check-lg"></i>';
         document.getElementById('selected-color').textContent = this.dataset.color;
         updateVariantPrice();
     });
 });
 
-// Size selection
 document.querySelectorAll('.variant-size-btn').forEach(btn => {
     btn.addEventListener('click', function() {
-        document.querySelectorAll('.variant-size-btn').forEach(b => {
-            b.style.borderColor = '#e9ecef'; b.style.background = '#fff'; b.style.color = '#333';
-        });
-        this.style.borderColor = '#2E6F40'; this.style.background = '#2E6F40'; this.style.color = '#fff';
+        document.querySelectorAll('.variant-size-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
         document.getElementById('selected-size').textContent = this.dataset.size;
         updateVariantPrice();
     });
 });
 
-// Metal selection
 document.querySelectorAll('.variant-metal-btn').forEach(btn => {
     btn.addEventListener('click', function() {
-        document.querySelectorAll('.variant-metal-btn').forEach(b => {
-            b.style.borderColor = '#e9ecef'; b.style.background = '#fff'; b.style.color = '#333';
-        });
-        this.style.borderColor = '#2E6F40'; this.style.background = '#2E6F40'; this.style.color = '#fff';
+        document.querySelectorAll('.variant-metal-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
         document.getElementById('selected-metal').textContent = this.dataset.metal;
         updateVariantPrice();
     });
 });
 
-// Purity selection
 document.querySelectorAll('.variant-purity-btn').forEach(btn => {
     btn.addEventListener('click', function() {
-        document.querySelectorAll('.variant-purity-btn').forEach(b => {
-            b.style.borderColor = '#e9ecef'; b.style.background = '#fff'; b.style.color = '#333';
-        });
-        this.style.borderColor = '#2E6F40'; this.style.background = '#2E6F40'; this.style.color = '#fff';
+        document.querySelectorAll('.variant-purity-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
         document.getElementById('selected-purity').textContent = this.dataset.purity;
         updateVariantPrice();
     });
@@ -443,34 +499,77 @@ function updateVariantPrice() {
     if (variant) {
         selectedVariantId = variant.id;
         const price = variant.sale_price || variant.price || {{ $product->effective_price }};
-        document.getElementById('display-price').textContent = '₹' + parseFloat(price).toFixed(2);
-        const addBtn = document.getElementById('main-add-to-cart');
-        if (addBtn) addBtn.dataset.variantId = variant.id;
+        const formatted = '₹' + formatInrShort(price);
+        document.getElementById('display-price').textContent = formatted;
+        const mobPrice = document.getElementById('mob-display-price');
+        if (mobPrice) mobPrice.textContent = formatted;
 
-        // Swap the main image if this variant has its own photo
+        ['main-add-to-cart', 'main-buy-now', 'mob-add-to-cart', 'mob-buy-now'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.dataset.variantId = variant.id;
+        });
+
         if (variant.image_url) {
             const mainImg = document.getElementById('main-image');
             if (mainImg) mainImg.src = variant.image_url;
         }
+
+        if ({{ $product->manage_stock ? 'true' : 'false' }} && variant.stock !== null && variant.stock !== undefined && parseInt(variant.stock, 10) > 0) {
+            const qtyInput = document.getElementById('qty-input');
+            if (qtyInput) {
+                const vMax = parseInt(variant.stock, 10);
+                qtyInput.max = vMax;
+                if (parseInt(qtyInput.value || 1, 10) > vMax) qtyInput.value = vMax;
+            }
+        }
     }
 }
 
-// Override add-to-cart for this page to include variant
-document.getElementById('main-add-to-cart')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    const productId = this.dataset.productId;
-    const variantId = this.dataset.variantId || null;
-    const qty = parseInt(document.getElementById('qty-input').value);
+updateVariantPrice();
+
+function pdpAddToCart(btn, goToCheckout) {
+    const productId = btn.dataset.productId;
+    const variantId = btn.dataset.variantId || selectedVariantId || null;
+    const qty = parseInt(document.getElementById('qty-input')?.value || 1, 10);
     $.post('{{ route("cart.add") }}', { product_id: productId, product_variant_id: variantId, quantity: qty })
         .done(res => {
             if (res.success) {
                 $('#cart-count').text(res.count);
                 $('#mobile-cart-count').text(res.count);
                 $('#desktop-cart-count').text(res.count);
-                showToast(res.message, 'success');
-                if (window.pushTracking) { window.pushTracking(res.tracking); }   // Meta AddToCart via GTM
+                if (window.pushTracking && res.tracking) { window.pushTracking(res.tracking); }
+                if (goToCheckout) {
+                    window.location.href = '{{ route("checkout.index") }}';
+                    return;
+                }
+                const meta = {
+                    title: @json($product->name),
+                    image: document.getElementById('main-image')?.src || '',
+                    price: document.getElementById('display-price')?.textContent || '',
+                    ctaText: 'View Bag',
+                    ctaUrl: '{{ route("cart.index") }}'
+                };
+                if (typeof flyToCart === 'function') flyToCart($(btn));
+                showToast(res.message || 'Added to your bag', 'success', meta);
             }
         });
+}
+
+document.getElementById('main-add-to-cart')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    pdpAddToCart(this, false);
+});
+document.getElementById('mob-add-to-cart')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    pdpAddToCart(this, false);
+});
+document.getElementById('main-buy-now')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    pdpAddToCart(this, true);
+});
+document.getElementById('mob-buy-now')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    pdpAddToCart(this, true);
 });
 </script>
 @endpush

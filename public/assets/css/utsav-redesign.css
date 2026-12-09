@@ -2892,22 +2892,20 @@ body {
 }
 
 /* =====================================================================
-   INSTAGRAM REELS SHOWCASE (@UTSAVBYSHYAMORAA) — GALLERY SPOTLIGHT
+   INSTAGRAM REELS SHOWCASE (@UTSAVBYSHYAMORAA) — WARM CHAMPAGNE GALLERY
    ===================================================================== */
 .utsav-insta-band {
-    background:
-        radial-gradient(ellipse 75% 60% at 50% 45%, rgba(255, 255, 255, 0.75) 0%, rgba(250, 245, 236, 0) 70%),
-        linear-gradient(180deg, #FAF5EC 0%, #F2E7D5 100%);
-    border-top: 1px solid #E5D4B8;
-    border-bottom: 1px solid #E5D4B8;
+    background: linear-gradient(180deg, #FCF8F1 0%, #F6EDE0 100%);
+    border-top: 1px solid #EDE2D0;
+    border-bottom: 1px solid #EDE2D0;
 }
 
 .utsav-insta-band .utsav-eyebrow {
-    color: #9E6E24;
+    color: #7D5211;
 }
 
 .utsav-insta-band .utsav-eyebrow::before {
-    background: #9E6E24;
+    background: #7D5211;
 }
 
 .utsav-insta-band .utsav-section-heading {
@@ -2915,11 +2913,11 @@ body {
 }
 
 .utsav-insta-band .utsav-heading-gold {
-    color: #A6721B !important;
+    color: #8A5B10 !important;
 }
 
 .utsav-insta-band .utsav-section-sub {
-    color: #5E4D39;
+    color: #4A3825;
 }
 
 .utsav-insta-follow-btn {
@@ -2937,7 +2935,7 @@ body {
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(55, 33, 9, 0.16);
+    box-shadow: none;
     transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
@@ -2954,14 +2952,14 @@ body {
 }
 
 .utsav-insta-follow-btn:hover {
-    background: #4E300E;
-    border-color: #9E6E24;
+    background: #523210;
+    border-color: #523210;
     color: #F3D9A4 !important;
     transform: translateY(-2px);
 }
 
 .utsav-insta-swiper {
-    padding: 8px 4px 12px;
+    padding: 4px 2px 6px;
 }
 
 .utsav-reel-card {
@@ -2971,15 +2969,15 @@ body {
     border-radius: 10px;
     overflow: hidden;
     background: #1A0E05;
-    border: 2px solid #FFFFFF;
-    box-shadow: 0 18px 36px rgba(36, 20, 6, 0.22), 0 4px 12px rgba(36, 20, 6, 0.12);
-    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: none !important;
+    transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
 .utsav-reel-card:hover {
-    transform: translateY(-5px);
-    border-color: #C8963E;
-    box-shadow: 0 26px 50px rgba(36, 20, 6, 0.30), 0 0 0 2px rgba(200, 150, 62, 0.25);
+    transform: translateY(-4px);
+    border-color: #372109;
+    box-shadow: none !important;
 }
 
 .utsav-reel-caption-over {
@@ -3093,9 +3091,9 @@ body {
 }
 
 .utsav-reel-card:hover {
-    transform: translateY(-5px);
-    border-color: #C8963E;
-    box-shadow: 0 26px 50px rgba(36, 20, 6, 0.30), 0 0 0 2px rgba(200, 150, 62, 0.25);
+    transform: translateY(-4px);
+    border-color: #372109;
+    box-shadow: none !important;
 }
 
 .utsav-reel-media-link {

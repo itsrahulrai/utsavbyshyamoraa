@@ -36,7 +36,7 @@
 
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ base_public_url('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=99">
+    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=101">
     @stack('styles')
 </head>
 
@@ -190,14 +190,6 @@
 
                 {{-- MOBILE RIGHT ACTIONS --}}
                 <div class="d-flex d-lg-none align-items-center gap-2">
-                    <a href="{{ auth()->check() ? route('wishlist.index') : route('login') }}"
-                       class="utsav-icon-btn utsav-mobile-icon-btn" title="Wishlist" aria-label="Wishlist">
-                        <i class="bi bi-heart"></i>
-                    </a>
-                    <a href="{{ auth()->check() ? route('account.dashboard') : route('login') }}"
-                       class="utsav-icon-btn utsav-mobile-icon-btn" title="Account" aria-label="Account">
-                        <i class="bi bi-person"></i>
-                    </a>
                     <a href="{{ route('cart.index') }}" class="utsav-icon-btn utsav-mobile-icon-btn position-relative" title="Cart" aria-label="Cart">
                         <i class="bi bi-bag"></i>
                         <span class="cart-badge utsav-header-badge" id="mobile-cart-count">
@@ -220,9 +212,6 @@
                                value="{{ request('q') }}"
                                placeholder="Search Necklaces, Earrings, Bangles..."
                                class="utsav-search-input">
-                        <button type="submit" class="utsav-search-submit" aria-label="Search">
-                            <i class="bi bi-arrow-right"></i>
-                        </button>
                     </div>
                 </form>
             </div>

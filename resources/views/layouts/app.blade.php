@@ -36,7 +36,7 @@
 
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ base_public_url('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=118">
+    <link rel="stylesheet" href="{{ base_public_url('assets/css/utsav-redesign.css') }}?v=157">
     @stack('styles')
 </head>
 
@@ -148,18 +148,48 @@
                                 <span class="utsav-icon-btn"><i class="bi bi-person"></i></span>
                                 <span class="utsav-action-label">{{ Auth::user()->name ? Str::words(Auth::user()->name, 1, '') : 'Account' }}</span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-radius:14px;border-color:#e8ddd0!important;">
-                                <li class="px-3 py-2 border-bottom" style="font-size:.82rem;color:#6e6254;">
-                                    Signed in as <strong style="color:#4A2E0B;">{{ Auth::user()->name ? Str::words(Auth::user()->name, 1, '') : Auth::user()->phone }}</strong>
+                            @php
+                                $acctName = Auth::user()->name ?: (Auth::user()->phone ?: 'Guest');
+                                $acctInitial = strtoupper(mb_substr(trim($acctName), 0, 1));
+                                $acctSub = Auth::user()->email ?: Auth::user()->phone;
+                            @endphp
+                            <ul class="dropdown-menu dropdown-menu-end utsav-account-menu">
+                                <li class="utsav-account-head">
+                                    <span class="utsav-account-avatar">{{ $acctInitial }}</span>
+                                    <div class="min-width-0">
+                                        <div class="utsav-account-kicker">Signed in as</div>
+                                        <div class="utsav-account-name">{{ Str::words($acctName, 2, '') }}</div>
+                                        @if($acctSub)
+                                            <div class="utsav-account-sub">{{ $acctSub }}</div>
+                                        @endif
+                                    </div>
                                 </li>
-                                <li><a class="dropdown-item py-2" href="{{ route('account.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                                <li><a class="dropdown-item py-2" href="{{ route('account.orders') }}"><i class="bi bi-box me-2"></i>Orders</a></li>
-                                <li><a class="dropdown-item py-2" href="{{ route('account.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
-                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item utsav-account-item" href="{{ route('account.dashboard') }}">
+                                        <span class="utsav-account-ico"><i class="bi bi-speedometer2"></i></span>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item utsav-account-item" href="{{ route('account.orders') }}">
+                                        <span class="utsav-account-ico"><i class="bi bi-box-seam"></i></span>
+                                        <span>My Orders</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item utsav-account-item" href="{{ route('account.profile') }}">
+                                        <span class="utsav-account-ico"><i class="bi bi-person"></i></span>
+                                        <span>Profile &amp; Settings</span>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider utsav-account-sep"></li>
                                 <li>
                                     <form method="POST" action="{{ route('logout') }}">
                                         @csrf
-                                        <button class="dropdown-item text-danger py-2"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                                        <button class="dropdown-item utsav-account-item utsav-account-logout">
+                                            <span class="utsav-account-ico"><i class="bi bi-box-arrow-right"></i></span>
+                                            <span>Logout</span>
+                                        </button>
                                     </form>
                                 </li>
                             </ul>
@@ -170,9 +200,19 @@
                                 <span class="utsav-icon-btn"><i class="bi bi-person"></i></span>
                                 <span class="utsav-action-label">Sign In</span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-radius:14px;border-color:#e8ddd0!important;min-width:180px;">
-                                <li><a class="dropdown-item py-2 fw-600" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a></li>
-                                <li><a class="dropdown-item py-2 fw-600" href="{{ route('register') }}"><i class="bi bi-person-plus me-2"></i>Sign Up</a></li>
+                            <ul class="dropdown-menu dropdown-menu-end utsav-account-menu" style="min-width:205px!important;padding-top:6px!important;">
+                                <li>
+                                    <a class="dropdown-item utsav-account-item" href="{{ route('login') }}">
+                                        <span class="utsav-account-ico"><i class="bi bi-box-arrow-in-right"></i></span>
+                                        <span>Login</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item utsav-account-item" href="{{ route('register') }}">
+                                        <span class="utsav-account-ico"><i class="bi bi-person-plus"></i></span>
+                                        <span>Create Account</span>
+                                    </a>
+                                </li>
                             </ul>
                         </div>
                     @endauth
@@ -511,7 +551,7 @@
                             <li><a href="{{ route('shop') }}">Shop All</a></li>
                             <li><a href="{{ route('contact') }}">Contact Us</a></li>
                             @auth
-                                <li><a href="{{ route('customer.dashboard') }}">My Account</a></li>
+                                <li><a href="{{ route('account.dashboard') }}">My Account</a></li>
                             @else
                                 <li><a href="{{ route('login') }}">Sign In / Register</a></li>
                             @endauth
@@ -710,7 +750,7 @@
             if (!btnEl) return;
             const card = btnEl.closest('.product-card');
             const srcImg = (card && card.querySelector('.card-img-wrapper img'))
-                || document.querySelector('.product-main-img, #main-product-image, .product-gallery img');
+                || document.querySelector('#main-image, .utsav-pdp-main-frame img, .product-main-img, #main-product-image, .product-gallery img');
             const desktopBag = document.getElementById('desktop-cart-count')?.closest('.utsav-icon-btn');
             const mobileBag = document.getElementById('mobile-cart-count')?.closest('.utsav-icon-btn');
             const targetBag = (desktopBag && desktopBag.offsetParent !== null) ? desktopBag

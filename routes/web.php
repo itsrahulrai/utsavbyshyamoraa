@@ -82,15 +82,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/{product}/review',[FrontendReviewController::class, 'store'])->name('reviews.store');
 });
 
-// Checkout (auth required)
-Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function () {
+// Checkout (Guest auto-account + Authenticated)
+Route::prefix('checkout')->name('checkout.')->group(function () {
     Route::get('/', [CheckoutController::class, 'index'])->name('index');
     Route::post('/', [CheckoutController::class, 'process'])->name('process');
-    Route::post('/razorpay/callback', [CheckoutController::class, 'razorpayCallback'])->name('razorpay.callback');
-    Route::post('/razorpay/failed', [CheckoutController::class, 'razorpayFailed'])->name('razorpay.failed');
-    Route::get('/retry/{orderNumber}', [CheckoutController::class, 'retry'])->name('retry');
-    Route::get('/success/{orderNumber}', [CheckoutController::class, 'success'])->name('success');
     Route::get('/failure', [CheckoutController::class, 'failure'])->name('failure');
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/razorpay/callback', [CheckoutController::class, 'razorpayCallback'])->name('razorpay.callback');
+        Route::post('/razorpay/failed', [CheckoutController::class, 'razorpayFailed'])->name('razorpay.failed');
+        Route::get('/retry/{orderNumber}', [CheckoutController::class, 'retry'])->name('retry');
+        Route::get('/success/{orderNumber}', [CheckoutController::class, 'success'])->name('success');
+    });
 });
 
 // Razorpay webhook (server-to-server, no login/CSRF; verified by signature)

@@ -1,13 +1,29 @@
 @extends('layouts.app')
 @section('title', '404 — Page Not Found')
+
 @section('content')
-<section class="py-5" style="min-height:70vh;display:flex;align-items:center;">
-<div class="container text-center">
-    <div style="font-size:6rem;font-weight:900;color:var(--kkt-light);line-height:1;">404</div>
-    <h3 class="fw-800 mt-2" style="color:var(--kkt-dark);">Page Not Found</h3>
-    <p class="text-muted mb-4">The page you're looking for doesn't exist or has been moved.</p>
-    <a href="{{ route('home') }}" class="btn btn-primary px-5 me-2">Go Home</a>
-    <a href="{{ route('shop') }}" class="btn btn-outline-primary px-5">Browse Shop</a>
-</div>
+<section class="utsav-404-section py-5">
+    <div class="container">
+        <div class="utsav-404-card">
+            <div class="utsav-404-badge">
+                <i class="bi bi-gem"></i>
+            </div>
+            <div class="utsav-404-code">4<span>0</span>4</div>
+            <h1 class="utsav-404-title">This Page Couldn&rsquo;t Be Found</h1>
+            <p class="utsav-404-sub">
+                The page you&rsquo;re looking for doesn&rsquo;t exist or may have been moved. Discover our handcrafted festive &amp; everyday jewellery instead.
+            </p>
+            <div class="utsav-404-actions">
+                <a href="{{ route('home') }}" class="utsav-404-btn-primary">
+                    <i class="bi bi-house-door"></i>
+                    <span>Go Home</span>
+                </a>
+                <a href="{{ route('shop') }}" class="utsav-404-btn-outline">
+                    <span>Browse Shop</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
 </section>
 @endsection

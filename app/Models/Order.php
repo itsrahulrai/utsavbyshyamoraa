@@ -45,17 +45,18 @@ class Order extends Model
 
     public function getStatusBadgeAttribute(): string
     {
+        $base = 'display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:0.72rem;font-weight:700;line-height:1.1;';
         return match($this->status) {
-            'pending'          => '<span class="badge bg-warning">Pending</span>',
-            'confirmed'        => '<span class="badge bg-info">Confirmed</span>',
-            'processing'       => '<span class="badge bg-primary">Processing</span>',
-            'shipped'          => '<span class="badge bg-secondary">Shipped</span>',
-            'out_for_delivery' => '<span class="badge bg-info">Out for Delivery</span>',
-            'delivered'        => '<span class="badge bg-success">Delivered</span>',
-            'cancelled'        => '<span class="badge bg-danger">Cancelled</span>',
-            'returned'         => '<span class="badge bg-dark">Returned</span>',
-            'refunded'         => '<span class="badge bg-secondary">Refunded</span>',
-            default            => '<span class="badge bg-secondary">' . ucfirst($this->status) . '</span>',
+            'pending'          => '<span style="' . $base . 'background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;">Pending</span>',
+            'confirmed'        => '<span style="' . $base . 'background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;">Confirmed</span>',
+            'processing'       => '<span style="' . $base . 'background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;">Processing</span>',
+            'shipped'          => '<span style="' . $base . 'background:#F3E8FF;color:#6B21A8;border:1px solid #E9D5FF;">Shipped</span>',
+            'out_for_delivery' => '<span style="' . $base . 'background:#CCFBF1;color:#115E59;border:1px solid #99F6E4;">Out for Delivery</span>',
+            'delivered'        => '<span style="' . $base . 'background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;">Delivered</span>',
+            'cancelled'        => '<span style="' . $base . 'background:#FFE4E6;color:#9F1239;border:1px solid #FECDD3;">Cancelled</span>',
+            'returned'         => '<span style="' . $base . 'background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;">Returned</span>',
+            'refunded'         => '<span style="' . $base . 'background:#F5F5F4;color:#44403C;border:1px solid #D6D3D1;">Refunded</span>',
+            default            => '<span style="' . $base . 'background:#F5F5F4;color:#44403C;border:1px solid #D6D3D1;">' . ucfirst($this->status) . '</span>',
         };
     }
 

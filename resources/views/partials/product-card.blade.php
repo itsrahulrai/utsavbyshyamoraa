@@ -35,9 +35,9 @@
             @endif
 
             <div class="utsav-price-row">
-                <span class="price-current">₹{{ number_format($product->effective_price, 0) }}</span>
+                <span class="price-current">&#8377;&thinsp;{{ number_format($product->effective_price, 0) }}</span>
                 @if ($product->sale_price && $product->sale_price < $product->price)
-                    <span class="price-original">₹{{ number_format($product->price, 0) }}</span>
+                    <span class="price-original">&#8377;&thinsp;{{ number_format($product->price, 0) }}</span>
                 @endif
             </div>
 

@@ -1,88 +1,138 @@
 @extends('layouts.app')
 @section('title', 'My Account')
+
+@push('styles')
+<style>
+    .utsav-stat-card {
+        border-radius: 16px;
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        height: 100%;
+    }
+    .utsav-stat-card.is-espresso {
+        background: linear-gradient(135deg, #2B180A 0%, #442712 100%);
+        color: #FFFFFF;
+        box-shadow: 0 14px 30px rgba(43, 24, 10, 0.16);
+    }
+    .utsav-stat-card.is-champagne {
+        background: linear-gradient(135deg, #FFF9EC 0%, #F7E8C6 100%);
+        border: 1px solid #E2C485;
+        color: #241406;
+        box-shadow: 0 10px 24px rgba(139, 94, 18, 0.08);
+    }
+    .utsav-stat-card.is-ivory {
+        background: #FFFFFF;
+        border: 1px solid #E5D7C1;
+        color: #241406;
+        box-shadow: 0 10px 24px rgba(43, 24, 10, 0.05);
+    }
+    .utsav-stat-val { font-size: 1.85rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .utsav-stat-lbl { font-size: 0.78rem; font-weight: 700; margin-top: 4px; opacity: 0.85; }
+    .utsav-stat-ico {
+        width: 48px; height: 48px; border-radius: 14px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; flex-shrink: 0;
+    }
+    .is-espresso .utsav-stat-ico { background: rgba(243, 217, 164, 0.16); border: 1px solid rgba(243, 217, 164, 0.3); color: #F3D9A4; }
+    .is-champagne .utsav-stat-ico { background: #FFFFFF; border: 1px solid #E2C485; color: #8B5E12; }
+    .is-ivory .utsav-stat-ico { background: #FFF1F2; border: 1px solid #FECDD3; color: #E11D48; }
+    .utsav-order-row {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 16px 22px; border-bottom: 1px solid #F3EAE0; transition: background 0.15s ease;
+    }
+    .utsav-order-row:last-child { border-bottom: 0; }
+    .utsav-order-row:hover { background: #FFFCF7; }
+    .utsav-order-no { font-size: 0.9rem; font-weight: 800; color: #241406; }
+    .utsav-order-meta { font-size: 0.77rem; color: #7A6348; margin-top: 2px; }
+    .utsav-order-amt { font-size: 0.96rem; font-weight: 800; color: #8B5E12; }
+    @media (max-width: 767.98px) { .utsav-order-row { padding: 14px 16px; } }
+</style>
+@endpush
+
 @section('content')
-<div class="py-5" style="background:#f8f9fa;min-height:70vh;">
-<div class="container">
-    <div class="row g-4">
-        {{-- Sidebar --}}
-        <div class="col-lg-3">
-            <div class="p-4 bg-white rounded-4 border">
-                <div class="text-center mb-4">
-                    <img src="{{ auth()->user()->avatar_url }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--kkt-light);">
-                    <div class="fw-700 mt-2">{{ auth()->user()->name ?: 'Welcome' }}</div>
-                    <div style="font-size:.8rem;color:#6c757d;">{{ auth()->user()->email ?: auth()->user()->phone }}</div>
-                </div>
-                <nav class="d-flex flex-column gap-1">
-                    @foreach([
-                        ['route' => 'account.dashboard', 'icon' => 'speedometer2', 'label' => 'Dashboard'],
-                        ['route' => 'account.orders',    'icon' => 'box',          'label' => 'My Orders'],
-                        ['route' => 'account.profile',   'icon' => 'person',       'label' => 'Profile'],
-                        ['route' => 'account.addresses', 'icon' => 'geo-alt',      'label' => 'Addresses'],
-                        ['route' => 'wishlist.index',    'icon' => 'heart',        'label' => 'Wishlist'],
-                    ] as $item)
-                    <a href="{{ route($item['route']) }}" class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none {{ request()->routeIs($item['route']) ? 'fw-700' : '' }}"
-                       style="font-size:.88rem;color:{{ request()->routeIs($item['route']) ? 'var(--kkt-primary)' : '#555' }};background:{{ request()->routeIs($item['route']) ? 'var(--kkt-light)' : 'transparent' }};">
-                        <i class="bi bi-{{ $item['icon'] }}"></i> {{ $item['label'] }}
-                    </a>
-                    @endforeach
-                    <form method="POST" action="{{ route('logout') }}" class="mt-2">
-                        @csrf
-                        <button class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 w-100 text-start border-0 bg-transparent" style="font-size:.88rem;color:#dc3545;">
-                            <i class="bi bi-box-arrow-right"></i> Logout
-                        </button>
-                    </form>
-                </nav>
-            </div>
-        </div>
+@php
+    $fmtPrice = fn($v) => fmod((float) $v, 1) == 0.0 ? number_format((float) $v, 0) : number_format((float) $v, 2);
+@endphp
 
-        {{-- Main --}}
-        <div class="col-lg-9">
-            {{-- Stats --}}
-            <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                    <div class="p-4 rounded-4 text-center" style="background:linear-gradient(135deg,#0b6b57,#6dc242);color:#fff;border:none;box-shadow:0 12px 30px rgba(11,107,87,.18);">
-                        <div  style="font-size:2rem;font-weight:800;color:#fff;">{{ $totalOrders }}</div>
-                        <div style="font-size:.84rem;color:rgba(255,255,255,.85);">Total Orders</div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="p-4 bg-white rounded-4 border text-center" style="background:linear-gradient(135deg,#0b6b57,#6dc242);color:#fff;border:none;box-shadow:0 12px 30px rgba(11,107,87,.18);">
-                        <div style="font-size:2rem;font-weight:800;color:#fff;">₹{{ number_format($totalSpent, 0) }}</div>
-                        <div style="font-size:.84rem;color:rgba(255,255,255,.85);">Total Spent</div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="p-4 bg-white rounded-4 border text-center" style="background:linear-gradient(135deg,#0b6b57,#6dc242);color:#fff;border:none;box-shadow:0 12px 30px rgba(11,107,87,.18);">
-                        <div style="font-size:2rem;font-weight:800;color:#fff;">{{ $wishlistCount }}</div>
-                        <div style="font-size:.84rem;color:rgba(255,255,255,.85);">Wishlist Items</div>
-                    </div>
-                </div>
-            </div>
+<div class="utsav-acc-page">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="utsav-acc-crumb">
+            <a href="{{ route('home') }}"><i class="bi bi-house-door"></i> Home</a>
+            <i class="bi bi-chevron-right utsav-acc-crumb-sep"></i>
+            <span class="utsav-acc-crumb-cur">My Account</span>
+        </nav>
 
-            {{-- Recent Orders --}}
-            <div class="bg-white rounded-4 border overflow-hidden">
-                <div class="p-4 border-bottom d-flex justify-content-between">
-                    <h6 class="fw-700 mb-0">Recent Orders</h6>
-                    <a href="{{ route('account.orders') }}" style="font-size:.84rem;color:var(--kkt-primary);">View All</a>
-                </div>
-                @forelse($recentOrders as $order)
-                <div class="d-flex justify-content-between align-items-center p-4 border-bottom">
-                    <div>
-                        <div class="fw-600" style="font-size:.9rem;">#{{ $order->order_number }}</div>
-                        <div style="font-size:.78rem;color:#6c757d;">{{ $order->created_at->format('d M Y') }} · {{ $order->items->count() }} items</div>
+        <div class="row g-4">
+            @include('customer._sidebar')
+
+            <div class="col-lg-9">
+                {{-- Stats --}}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="utsav-stat-card is-espresso">
+                            <div>
+                                <div class="utsav-stat-val">{{ $totalOrders }}</div>
+                                <div class="utsav-stat-lbl" style="color:#F3D9A4;">Total Orders</div>
+                            </div>
+                            <span class="utsav-stat-ico"><i class="bi bi-bag-check-fill"></i></span>
+                        </div>
                     </div>
-                    <div class="text-end">
-                        <div class="fw-700" style="color:var(--kkt-primary);">₹{{ number_format($order->total, 2) }}</div>
-                        {!! $order->status_badge !!}
+                    <div class="col-md-4">
+                        <div class="utsav-stat-card is-champagne">
+                            <div>
+                                <div class="utsav-stat-val">₹&#8201;{{ $fmtPrice($totalSpent) }}</div>
+                                <div class="utsav-stat-lbl" style="color:#7D5211;">Total Spent</div>
+                            </div>
+                            <span class="utsav-stat-ico"><i class="bi bi-gem"></i></span>
+                        </div>
                     </div>
-                    <a href="{{ route('account.orders.show', $order) }}" class="btn btn-sm btn-light" style="border-radius:8px;font-size:.78rem;">View</a>
+                    <div class="col-md-4">
+                        <div class="utsav-stat-card is-ivory">
+                            <div>
+                                <div class="utsav-stat-val">{{ $wishlistCount }}</div>
+                                <div class="utsav-stat-lbl" style="color:#7A6348;">Wishlist Items</div>
+                            </div>
+                            <span class="utsav-stat-ico"><i class="bi bi-heart-fill"></i></span>
+                        </div>
+                    </div>
                 </div>
-                @empty
-                <div class="p-5 text-center text-muted">No orders yet. <a href="{{ route('shop') }}">Start shopping!</a></div>
-                @endforelse
+
+                {{-- Recent Orders --}}
+                <div class="utsav-acc-card">
+                    <div class="utsav-acc-card-head">
+                        <h6><i class="bi bi-clock-history" style="color:#8B5E12;"></i> Recent Orders</h6>
+                        <a href="{{ route('account.orders') }}" class="utsav-acc-btn-outline">View All <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+                    @forelse($recentOrders as $order)
+                    @php $itemCount = $order->items->count(); @endphp
+                    <div class="utsav-order-row">
+                        <div>
+                            <div class="utsav-order-no">#{{ $order->order_number }}</div>
+                            <div class="utsav-order-meta">{{ $order->created_at->format('d M Y') }} &middot; {{ $itemCount }} {{ Str::plural('item', $itemCount) }}</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 ms-auto">
+                            <div class="text-end">
+                                <div class="utsav-order-amt">₹&#8201;{{ $fmtPrice($order->total) }}</div>
+                                <div class="mt-1">{!! $order->status_badge !!}</div>
+                            </div>
+                            <a href="{{ route('account.orders.show', $order) }}" class="utsav-acc-btn-outline">
+                                View <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="p-5 text-center" style="color:#7A6348;">
+                        <i class="bi bi-bag" style="font-size:2rem;color:#C9B596;"></i>
+                        <div class="mt-2 fw-600">No orders yet.</div>
+                        <a href="{{ route('shop') }}" class="utsav-acc-btn mt-3">Start Shopping</a>
+                    </div>
+                    @endforelse
+                </div>
             </div>
         </div>
     </div>
-</div>
 </div>
 @endsection

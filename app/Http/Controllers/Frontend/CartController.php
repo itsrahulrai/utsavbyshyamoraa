@@ -122,9 +122,12 @@ class CartController extends Controller
         return back()->with('success', 'Coupon applied!');
     }
 
-    public function removeCoupon()
+    public function removeCoupon(Request $request)
     {
         session()->forget('coupon_code');
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Coupon removed.']);
+        }
         return back()->with('success', 'Coupon removed.');
     }
 }

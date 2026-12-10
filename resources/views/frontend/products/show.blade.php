@@ -21,7 +21,7 @@
                 <li class="breadcrumb-item">
                     <a href="{{ route('shop.category', $product->category->slug) }}">{{ $product->category->name }}</a>
                 </li>
-                <li class="breadcrumb-item active">{{ Str::limit($product->name, 34) }}</li>
+                <li class="breadcrumb-item active">{{ $product->name }}</li>
             </ol>
         </nav>
     </div>
@@ -31,13 +31,12 @@
     <div class="container">
         <div class="row g-4 g-lg-5 align-items-start">
             {{-- Product Gallery --}}
+            @php
+                $galleryUrls = collect([$product->thumbnail_url])->merge($product->images->pluck('url'))->filter()->values();
+            @endphp
             <div class="col-lg-6">
                 <div class="utsav-pdp-gallery-sticky">
-                    <div class="utsav-pdp-main-frame mb-3">
-                        @if($product->sale_price && $product->sale_price < $product->price)
-                            <span class="utsav-pdp-off-badge">{{ $product->discount_percent }}% OFF</span>
-                        @endif
-
+                    <div class="utsav-pdp-main-frame mb-3" id="utsavPdpFrame">
                         @auth
                             @php $isWished = auth()->user()->wishlists()->where('product_id', $product->id)->exists(); @endphp
                             <button type="button" class="utsav-pdp-wish-float btn-wishlist"
@@ -51,13 +50,9 @@
                     </div>
 
                     <div class="utsav-pdp-thumbs" id="image-thumbnails">
-                        <div class="thumb-item active" onclick="changeImage('{{ $product->thumbnail_url }}', this)">
-                            <img src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}"
-                                 onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
-                        </div>
-                        @foreach($product->images as $img)
-                        <div class="thumb-item" onclick="changeImage('{{ $img->url }}', this)">
-                            <img src="{{ $img->url }}" alt="{{ $product->name }}"
+                        @foreach($galleryUrls as $gIdx => $gUrl)
+                        <div class="thumb-item {{ $gIdx === 0 ? 'active' : '' }}" data-index="{{ $gIdx }}" onclick="goToImage({{ $gIdx }})">
+                            <img src="{{ $gUrl }}" alt="{{ $product->name }} - {{ $gIdx + 1 }}"
                                  onerror="this.onerror=null;this.src='{{ base_public_url('assets/img/no-product.jpg') }}';">
                         </div>
                         @endforeach
@@ -67,16 +62,11 @@
 
             {{-- Product Info --}}
             <div class="col-lg-6">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                    <div class="utsav-pdp-eyebrow mb-0">
-                        <a href="{{ route('shop.category', $product->category->slug) }}">{{ $product->category->name }}</a>
-                        @if($product->subcategory)
-                            <span class="mx-1">&bull;</span>
-                            <a href="{{ route('shop.subcategory', [$product->category->slug, $product->subcategory->slug]) }}">{{ $product->subcategory->name }}</a>
-                        @endif
-                    </div>
-                    @if($product->isInStock())
-                        <span class="utsav-pdp-ready-pill"><i class="bi bi-patch-check-fill"></i> Ready to Ship</span>
+                <div class="utsav-pdp-eyebrow mb-2">
+                    <a href="{{ route('shop.category', $product->category->slug) }}">{{ $product->category->name }}</a>
+                    @if($product->subcategory)
+                        <span class="mx-1">&bull;</span>
+                        <a href="{{ route('shop.subcategory', [$product->category->slug, $product->subcategory->slug]) }}">{{ $product->subcategory->name }}</a>
                     @endif
                 </div>
 
@@ -99,9 +89,9 @@
                 {{-- Price Box --}}
                 <div class="utsav-pdp-price-card mb-3">
                     <div class="d-flex align-items-baseline flex-wrap gap-2">
-                        <span id="display-price" class="utsav-pdp-price-now">&#8377;{{ $fmtPrice($product->effective_price) }}</span>
+                        <span id="display-price" class="utsav-pdp-price-now">&#8377;&thinsp;{{ $fmtPrice($product->effective_price) }}</span>
                         @if($product->sale_price && $product->sale_price < $product->price)
-                            <span class="utsav-pdp-price-mrp">&#8377;{{ $fmtPrice($product->price) }}</span>
+                            <span class="utsav-pdp-price-mrp">&#8377;&thinsp;{{ $fmtPrice($product->price) }}</span>
                             <span class="utsav-pdp-save-pill">Save {{ $product->discount_percent }}%</span>
                         @endif
                     </div>
@@ -165,18 +155,65 @@
                     @endif
 
                     @if($colors->count())
+                    @php
+                        $colorHexMap = [
+                            'black'       => '#1C1C1C',
+                            'rose gold'   => '#B76E79',
+                            'luxury gold' => '#D4AF37',
+                            'golden'      => '#D4AF37',
+                            'gold'        => '#D4AF37',
+                            'golden pink' => '#E5A49B',
+                            'silver pink' => '#D8B7C2',
+                            'white pearl' => '#F5F2EB',
+                            'pearl'       => '#F5F2EB',
+                            'white'       => '#FFFFFF',
+                            'silver'      => '#C9CED4',
+                            'mint green'  => '#7ED1A6',
+                            'green'       => '#1E7E4C',
+                            'emerald'     => '#147A50',
+                            'royal blue'  => '#1E40AF',
+                            'sky blue'    => '#6CB4EE',
+                            'sky'         => '#6CB4EE',
+                            'aqua'        => '#48B5C4',
+                            'blue'        => '#2563EB',
+                            'maroon'      => '#7B1E26',
+                            'marron'      => '#7B1E26',
+                            'red'         => '#C62828',
+                            'blush pink'  => '#F4B8C1',
+                            'light pink'  => '#F7C6D0',
+                            'pinkish'     => '#E8839B',
+                            'pink'        => '#E25D82',
+                            'lavender'    => '#B592D6',
+                            'purple'      => '#7A4988',
+                            'grey'        => '#8E9297',
+                            'gray'        => '#8E9297',
+                            'orange'      => '#E66C2C',
+                            'yellow'      => '#EAB308',
+                            'copper'      => '#B87333',
+                        ];
+                        $lightColors = ['white', 'white pearl', 'pearl', 'silver', 'light pink', 'blush pink', 'mint green', 'yellow'];
+                    @endphp
                     <div class="utsav-pdp-var-group">
                         <div class="utsav-pdp-var-label">
                             Color: <span id="selected-color">{{ $colors->first()->color }}</span>
                         </div>
                         <div class="d-flex gap-3 flex-wrap">
                             @foreach($colors as $variant)
+                            @php
+                                $cKey = strtolower(trim((string) $variant->color));
+                                $rawHex = strtolower(trim((string) ($variant->color_hex ?? '')));
+                                $swatchHex = ($rawHex !== '' && $rawHex !== '#cccccc' && $rawHex !== '#ccc')
+                                    ? $variant->color_hex
+                                    : ($colorHexMap[$cKey] ?? '#B89B72');
+                                $isLightSwatch = in_array($cKey, $lightColors, true) || in_array(strtolower($swatchHex), ['#ffffff', '#fff', '#f5f2eb'], true);
+                            @endphp
                             <button type="button" class="utsav-color-swatch variant-color-btn {{ $loop->first ? 'active' : '' }}"
                                     data-color="{{ $variant->color }}"
-                                    title="{{ $variant->color }}"
-                                    style="background:{{ $variant->color_hex ?? '#ccc' }};">
+                                    data-light="{{ $isLightSwatch ? '1' : '0' }}"
+                                    title="{{ ucwords($variant->color) }}"
+                                    style="background:{{ $swatchHex }};">
                                 @if($loop->first)
-                                    <i class="bi bi-check-lg"></i>
+                                    <i class="bi bi-check-lg" style="{{ $isLightSwatch ? 'color:#241406;text-shadow:none;' : '' }}"></i>
                                 @endif
                             </button>
                             @endforeach
@@ -204,16 +241,9 @@
 
                 {{-- Quantity + Add to Cart + Buy Now --}}
                 <div class="utsav-pdp-cta-wrap mb-4">
-                    @php
-                        $firstVarStock = $product->variants->count() ? ($product->variants->first()->stock ?? null) : null;
-                        $resolvedStock = $firstVarStock !== null && (int) $firstVarStock > 0
-                            ? (int) $firstVarStock
-                            : ((int) $product->stock > 0 ? (int) $product->stock : (int) $product->variants->max('stock'));
-                        $maxQty = $product->manage_stock ? max(1, $resolvedStock ?: 99) : 99;
-                    @endphp
                     <div class="utsav-pdp-qty-box">
                         <button type="button" onclick="changeQty(-1)" aria-label="Decrease quantity">&minus;</button>
-                        <input type="number" id="qty-input" value="1" min="1" max="{{ $maxQty }}" aria-label="Quantity">
+                        <input type="number" id="qty-input" value="1" min="1" max="99" aria-label="Quantity">
                         <button type="button" onclick="changeQty(1)" aria-label="Increase quantity">+</button>
                     </div>
 
@@ -234,26 +264,6 @@
                         Out of Stock
                     </button>
                     @endif
-                </div>
-
-                {{-- Trust Highlights --}}
-                <div class="utsav-pdp-trust-grid mb-4">
-                    <div class="utsav-pdp-trust-item">
-                        <span class="utsav-pdp-trust-ico"><i class="bi bi-gem"></i></span>
-                        <span>Handcrafted<small>Fine Detailing</small></span>
-                    </div>
-                    <div class="utsav-pdp-trust-item">
-                        <span class="utsav-pdp-trust-ico"><i class="bi bi-truck"></i></span>
-                        <span>Fast Dispatch<small>Within 24 Hours</small></span>
-                    </div>
-                    <div class="utsav-pdp-trust-item">
-                        <span class="utsav-pdp-trust-ico"><i class="bi bi-shield-check"></i></span>
-                        <span>COD Available<small>100% Secure Pay</small></span>
-                    </div>
-                    <div class="utsav-pdp-trust-item">
-                        <span class="utsav-pdp-trust-ico"><i class="bi bi-arrow-repeat"></i></span>
-                        <span>Easy Returns<small>7-Day Policy</small></span>
-                    </div>
                 </div>
 
                 {{-- Product Meta --}}
@@ -362,31 +372,41 @@
             </div>
         </div>
 
-        {{-- Related Products --}}
-        @if($related->count())
-        <div class="mt-5">
-            <div class="utsav-section-bar">
-                <div class="utsav-section-bar-left">
-                    <span class="utsav-eyebrow">You May Also Like</span>
-                    <h2 class="utsav-section-heading">Related <span class="utsav-heading-gold">Pieces</span></h2>
-                </div>
-            </div>
-            <div class="row g-2 g-sm-3 g-md-4">
-                @foreach($related as $p)
-                    @include('partials.product-card', ['product' => $p])
-                @endforeach
-            </div>
-        </div>
-        @endif
     </div>
 </section>
+
+{{-- Related Products Showcase Band --}}
+@if($related->count())
+<section class="utsav-pdp-related-band">
+    <div class="container">
+        <div class="utsav-section-bar">
+            <div class="utsav-section-bar-left is-wide">
+                <span class="utsav-eyebrow">Pair It With</span>
+                <h2 class="utsav-pdp-related-title">You May Also <span class="utsav-heading-gold">Love</span></h2>
+                <p class="utsav-section-sub">
+                    Handpicked designs curated to match your style and occasion.
+                </p>
+            </div>
+            <a href="{{ $product->category ? route('shop.category', $product->category->slug) : route('shop') }}" class="utsav-view-all-link d-none d-sm-inline-flex">
+                <span>Explore More</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-2 g-sm-3 g-md-4">
+            @foreach($related as $p)
+                @include('partials.product-card', ['product' => $p])
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
 
 {{-- Mobile Sticky Bottom Purchase Bar --}}
 @if($product->isInStock())
 <div class="utsav-pdp-mob-bar d-md-none">
     <div class="utsav-pdp-mob-price">
         <small>Price</small>
-        <strong id="mob-display-price">&#8377;{{ $fmtPrice($product->effective_price) }}</strong>
+        <strong id="mob-display-price">&#8377;&thinsp;{{ $fmtPrice($product->effective_price) }}</strong>
     </div>
     <button type="button" id="mob-add-to-cart" class="utsav-pdp-btn-cart" data-product-id="{{ $product->id }}">
         <i class="bi bi-bag-plus"></i>
@@ -397,6 +417,16 @@
     </button>
 </div>
 @endif
+
+{{-- Fullscreen Zoom Lightbox Modal --}}
+<div class="utsav-pdp-lightbox" id="utsavZoomLightbox" aria-hidden="true">
+    <button type="button" class="utsav-pdp-lb-close" id="utsavZoomClose" aria-label="Close zoom"><i class="bi bi-x-lg"></i></button>
+    @if($galleryUrls->count() > 1)
+        <button type="button" class="utsav-pdp-lb-nav prev" onclick="stepImage(-1)" aria-label="Previous image"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="utsav-pdp-lb-nav next" onclick="stepImage(1)" aria-label="Next image"><i class="bi bi-chevron-right"></i></button>
+    @endif
+    <img id="utsavLightboxImg" src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}">
+</div>
 
 @endsection
 
@@ -417,30 +447,113 @@ function formatInrShort(val) {
     return (n % 1 === 0) ? Math.round(n).toLocaleString('en-IN') : n.toFixed(2);
 }
 
-function changeImage(url, el) {
-    document.getElementById('main-image').src = url;
-    document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
+const galleryImages = @json($galleryUrls ?? []);
+let currentImgIdx = 0;
+
+function goToImage(idx) {
+    if (!galleryImages.length) return;
+    currentImgIdx = (idx + galleryImages.length) % galleryImages.length;
+    const url = galleryImages[currentImgIdx];
+    const mainImg = document.getElementById('main-image');
+    const lbImg = document.getElementById('utsavLightboxImg');
+    if (mainImg) {
+        mainImg.style.opacity = '0.35';
+        mainImg.src = url;
+        setTimeout(() => { mainImg.style.opacity = '1'; }, 90);
+    }
+    if (lbImg) lbImg.src = url;
+    document.querySelectorAll('#image-thumbnails .thumb-item').forEach((t, i) => {
+        t.classList.toggle('active', i === currentImgIdx);
+        if (i === currentImgIdx) t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    });
+    document.querySelectorAll('#utsavImgDots .utsav-pdp-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === currentImgIdx);
+    });
+    const counter = document.getElementById('utsavImgCounter');
+    if (counter) counter.textContent = (currentImgIdx + 1) + ' / ' + galleryImages.length;
 }
+
+function stepImage(delta) {
+    goToImage(currentImgIdx + delta);
+}
+
+function changeImage(url, el) {
+    const mainImg = document.getElementById('main-image');
+    if (mainImg) mainImg.src = url;
+    document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+}
+
+// Desktop cursor-follow jewellery zoom
+(function () {
+    const frame = document.getElementById('utsavPdpFrame');
+    const img = document.getElementById('main-image');
+    if (!frame || !img) return;
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHover) {
+        frame.addEventListener('mousemove', function (e) {
+            if (e.target.closest('button')) {
+                img.style.transform = 'scale(1)';
+                return;
+            }
+            const rect = frame.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = x + '% ' + y + '%';
+            img.style.transform = 'scale(1.85)';
+            frame.classList.add('is-zooming');
+        });
+        frame.addEventListener('mouseleave', function () {
+            img.style.transform = 'scale(1)';
+            img.style.transformOrigin = 'center center';
+            frame.classList.remove('is-zooming');
+        });
+    }
+
+    // Mobile swipe one-by-one
+    let touchStartX = 0;
+    frame.addEventListener('touchstart', function (e) {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    frame.addEventListener('touchend', function (e) {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 40 && galleryImages.length > 1) {
+            stepImage(diff < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+
+    // Tap/click to open fullscreen zoom lightbox
+    const lb = document.getElementById('utsavZoomLightbox');
+    const lbImg = document.getElementById('utsavLightboxImg');
+    const openZoom = () => {
+        if (!lb || !lbImg) return;
+        lbImg.src = img.currentSrc || img.src;
+        lb.classList.add('is-open');
+        lb.setAttribute('aria-hidden', 'false');
+    };
+    const closeZoom = () => {
+        if (!lb) return;
+        lb.classList.remove('is-open');
+        lb.setAttribute('aria-hidden', 'true');
+        lbImg?.classList.remove('is-lb-zoomed');
+    };
+    document.getElementById('utsavZoomOpen')?.addEventListener('click', openZoom);
+    img.addEventListener('click', function () { if (!canHover) openZoom(); });
+    lbImg?.addEventListener('click', function () { lbImg.classList.toggle('is-lb-zoomed'); });
+    document.getElementById('utsavZoomClose')?.addEventListener('click', closeZoom);
+    lb?.addEventListener('click', function (e) { if (e.target === lb) closeZoom(); });
+})();
 
 function changeQty(delta) {
     const input = document.getElementById('qty-input');
-    const max = parseInt(input.max || 99, 10);
     const cur = parseInt(input.value || 1, 10);
-    if (delta > 0 && cur >= max) {
-        input.value = max;
-        if (typeof showToast === 'function') {
-            showToast('Only ' + max + ' ' + (max === 1 ? 'piece' : 'pieces') + ' available in stock', 'warning');
-        }
-        return;
-    }
-    input.value = Math.min(max, Math.max(1, cur + delta));
+    input.value = Math.min(99, Math.max(1, cur + delta));
 }
 
 document.getElementById('qty-input')?.addEventListener('change', function() {
-    const max = parseInt(this.max || 99, 10);
     const val = parseInt(this.value || 1, 10);
-    this.value = isNaN(val) ? 1 : Math.min(max, Math.max(1, val));
+    this.value = isNaN(val) ? 1 : Math.min(99, Math.max(1, val));
 });
 
 document.querySelectorAll('.variant-color-btn').forEach(btn => {
@@ -450,7 +563,8 @@ document.querySelectorAll('.variant-color-btn').forEach(btn => {
             b.innerHTML = '';
         });
         this.classList.add('active');
-        this.innerHTML = '<i class="bi bi-check-lg"></i>';
+        const checkStyle = this.dataset.light === '1' ? ' style="color:#241406;text-shadow:none;"' : '';
+        this.innerHTML = '<i class="bi bi-check-lg"' + checkStyle + '></i>';
         document.getElementById('selected-color').textContent = this.dataset.color;
         updateVariantPrice();
     });
@@ -499,7 +613,7 @@ function updateVariantPrice() {
     if (variant) {
         selectedVariantId = variant.id;
         const price = variant.sale_price || variant.price || {{ $product->effective_price }};
-        const formatted = '₹' + formatInrShort(price);
+        const formatted = '₹\u2009' + formatInrShort(price);
         document.getElementById('display-price').textContent = formatted;
         const mobPrice = document.getElementById('mob-display-price');
         if (mobPrice) mobPrice.textContent = formatted;
@@ -512,15 +626,6 @@ function updateVariantPrice() {
         if (variant.image_url) {
             const mainImg = document.getElementById('main-image');
             if (mainImg) mainImg.src = variant.image_url;
-        }
-
-        if ({{ $product->manage_stock ? 'true' : 'false' }} && variant.stock !== null && variant.stock !== undefined && parseInt(variant.stock, 10) > 0) {
-            const qtyInput = document.getElementById('qty-input');
-            if (qtyInput) {
-                const vMax = parseInt(variant.stock, 10);
-                qtyInput.max = vMax;
-                if (parseInt(qtyInput.value || 1, 10) > vMax) qtyInput.value = vMax;
-            }
         }
     }
 }

@@ -4,15 +4,19 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Controller;
+use App\Models\Address;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\User;
 use App\Services\CartService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Services\TrackingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -50,7 +54,46 @@ class CheckoutController extends Controller
         if ($items->isEmpty()) return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
 
         $totals    = $this->cartService->totals(session('coupon_code'));
-        $addresses = Auth::user()->addresses;
+        $addresses = collect();
+
+        if (Auth::check()) {
+            $user         = Auth::user();
+            $saved        = $user->addresses()->orderByDesc('is_default')->get();
+            $seen         = $saved->map(fn($a) => strtolower(trim((string) $a->address_line1)) . '|' . trim((string) $a->pincode))->all();
+            $recentOrders = $user->orders()
+                ->whereNotNull('shipping_address_line1')
+                ->latest()
+                ->take(10)
+                ->get();
+
+            $addresses = collect($saved);
+            foreach ($recentOrders as $order) {
+                $key = strtolower(trim((string) $order->shipping_address_line1)) . '|' . trim((string) $order->shipping_pincode);
+                if ($key === '|' || in_array($key, $seen, true)) {
+                    continue;
+                }
+                $seen[] = $key;
+                $addresses->push((object) [
+                    'id'            => 'order-' . $order->id,
+                    'name'          => $order->shipping_name ?: $user->name,
+                    'phone'         => $order->shipping_phone ?: $user->phone,
+                    'address_line1' => $order->shipping_address_line1,
+                    'address_line2' => $order->shipping_address_line2,
+                    'city'          => $order->shipping_city,
+                    'state'         => $order->shipping_state,
+                    'pincode'       => $order->shipping_pincode,
+                    'type'          => 'Recent Order',
+                    'is_default'    => false,
+                    'full_address'  => implode(', ', array_filter([
+                        $order->shipping_address_line1,
+                        $order->shipping_address_line2,
+                        $order->shipping_city,
+                        $order->shipping_state,
+                        $order->shipping_pincode,
+                    ])),
+                ]);
+            }
+        }
 
         // GTM/Meta InitiateCheckout payload (never breaks checkout)
         $checkoutTracking = null;
@@ -66,10 +109,14 @@ class CheckoutController extends Controller
 
     public function process(Request $request)
     {
+        $emailRules = Auth::check()
+            ? ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore(Auth::id())]
+            : ['nullable', 'email', 'max:255'];
+
         $data = $request->validate([
             'shipping_name'          => 'required|string|max:100',
             'shipping_phone'         => 'required|string|max:15',
-            'shipping_email'         => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore(Auth::id())],
+            'shipping_email'         => $emailRules,
             'shipping_address_line1' => 'required|string|max:200',
             'shipping_address_line2' => 'nullable|string|max:200',
             'shipping_city'          => 'required|string|max:100',
@@ -79,11 +126,67 @@ class CheckoutController extends Controller
             'notes'                  => 'nullable|string|max:500',
         ]);
 
-        // Save customer's email (and name if not yet set) from checkout onto their account
+        $items = $this->cartService->getItems();
+        if ($items->isEmpty()) {
+            return redirect()->route('cart.index');
+        }
+
+        // Auto-account guest checkout: match existing user by Phone/Email or create & auto-login
         $user = Auth::user();
-        if ($user) {
+        if (!$user) {
+            $guestSessionId = Session::getId();
+            $rawPhone   = trim($data['shipping_phone']);
+            $digits     = preg_replace('/\D+/', '', $rawPhone);
+            $last10     = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
+            $cleanEmail = !empty($data['shipping_email']) ? strtolower(trim($data['shipping_email'])) : null;
+
+            $phoneCandidates = array_values(array_unique(array_filter([
+                $rawPhone,
+                $digits,
+                $last10,
+                $last10 ? '+91' . $last10 : null,
+            ])));
+
+            $user = User::query()
+                ->where(function ($q) use ($phoneCandidates, $cleanEmail) {
+                    if (!empty($phoneCandidates)) {
+                        $q->whereIn('phone', $phoneCandidates);
+                    }
+                    if ($cleanEmail) {
+                        $q->orWhere('email', $cleanEmail);
+                    }
+                })
+                ->first();
+
+            if (!$user) {
+                $user = User::create([
+                    'name'      => $data['shipping_name'],
+                    'phone'     => $last10 ?: $rawPhone,
+                    'email'     => $cleanEmail,
+                    'password'  => Hash::make(Str::random(24)),
+                    'is_active' => true,
+                ]);
+            } else {
+                if (empty($user->name) && !empty($data['shipping_name'])) {
+                    $user->name = $data['shipping_name'];
+                }
+                if (empty($user->email) && $cleanEmail) {
+                    $user->email = $cleanEmail;
+                }
+                if (empty($user->phone) && ($last10 || $rawPhone)) {
+                    $user->phone = $last10 ?: $rawPhone;
+                }
+                if ($user->isDirty()) {
+                    $user->save();
+                }
+            }
+
+            Auth::login($user, true);
+            $this->cartService->mergeTo($user->id, $guestSessionId);
+        } else {
+            // Save customer's email (and name if not yet set) from checkout onto their account
             if (!empty($data['shipping_email']) && $user->email !== $data['shipping_email']) {
-                $user->email = $data['shipping_email'];
+                $user->email = strtolower(trim($data['shipping_email']));
             }
             if (empty($user->name) && !empty($data['shipping_name'])) {
                 $user->name = $data['shipping_name'];
@@ -93,22 +196,41 @@ class CheckoutController extends Controller
             }
         }
 
-        $items = $this->cartService->getItems();
-
-        if ($items->isEmpty()) {
-            return redirect()->route('cart.index');
+        // Save address to customer's address book if not already present
+        try {
+            $exists = Address::where('user_id', $user->id)
+                ->where('address_line1', $data['shipping_address_line1'])
+                ->where('pincode', $data['shipping_pincode'])
+                ->exists();
+            if (!$exists) {
+                Address::create([
+                    'user_id'       => $user->id,
+                    'name'          => $data['shipping_name'],
+                    'phone'         => $data['shipping_phone'],
+                    'address_line1' => $data['shipping_address_line1'],
+                    'address_line2' => $data['shipping_address_line2'] ?? null,
+                    'city'          => $data['shipping_city'],
+                    'state'         => $data['shipping_state'],
+                    'pincode'       => $data['shipping_pincode'],
+                    'country'       => 'India',
+                    'type'          => 'home',
+                    'is_default'    => !$user->addresses()->exists(),
+                ]);
+            }
+        } catch (\Throwable $ignore) {
+            // never block order placement if address book save fails
         }
 
         $isOnline = $data['payment_method'] === 'razorpay';
 
         // ---- 1) create order (stock check + deduction inside one DB transaction) ----
         try {
-            $this->orderService->expireStaleUnpaid((int) Auth::id());
+            $this->orderService->expireStaleUnpaid((int) $user->id);
 
             $order = $this->orderService->createFromCart(array_merge(
                 $data,
                 [
-                    'user_id'     => Auth::id(),
+                    'user_id'     => $user->id,
                     'coupon_code' => session('coupon_code'),
                 ]
             ), clearCart: !$isOnline);

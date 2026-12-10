@@ -1,61 +1,151 @@
 @extends('layouts.app')
 @section('title', 'Order #' . $order->order_number)
-@section('content')
-<div class="py-5" style="background:#f8f9fa;min-height:70vh;">
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h5 class="fw-700 mb-1">Order #{{ $order->order_number }}</h5>
-            <small class="text-muted">Placed on {{ $order->created_at->format('d M Y, h:i A') }}</small>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('account.orders.invoice', $order) }}" class="btn btn-outline-secondary btn-sm">Download Invoice</a>
-            <a href="{{ route('account.orders') }}" class="btn btn-outline-secondary btn-sm">← Back</a>
-        </div>
-    </div>
 
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="bg-white rounded-4 border p-4 mb-4">
-                <h6 class="fw-700 mb-3">Items</h6>
-                @foreach($order->items as $item)
-                <div class="d-flex gap-3 align-items-center mb-3 pb-3 border-bottom">
-                    <img src="{{ $item->image_url }}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;">
-                    <div class="flex-grow-1">
-                        <a href="{{ route('product.show', $item->product?->slug ?? '#') }}" class="text-decoration-none fw-600" style="font-size:.9rem;color:var(--kkt-dark);">{{ $item->product_name }}</a>
-                        @if($item->variant_label)<div style="font-size:.78rem;color:#6c757d;">{{ $item->variant_label }}</div>@endif
-                        <div style="font-size:.8rem;color:#6c757d;">Qty: {{ $item->quantity }} × ₹{{ number_format($item->price, 2) }}</div>
+@section('content')
+@php
+    $fmtPrice = fn($v) => fmod((float) $v, 1) == 0.0 ? number_format((float) $v, 0) : number_format((float) $v, 2);
+@endphp
+
+<div class="utsav-acc-page">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="utsav-acc-crumb">
+            <a href="{{ route('home') }}"><i class="bi bi-house-door"></i> Home</a>
+            <i class="bi bi-chevron-right utsav-acc-crumb-sep"></i>
+            <a href="{{ route('account.dashboard') }}">My Account</a>
+            <i class="bi bi-chevron-right utsav-acc-crumb-sep"></i>
+            <a href="{{ route('account.orders') }}">My Orders</a>
+            <i class="bi bi-chevron-right utsav-acc-crumb-sep"></i>
+            <span class="utsav-acc-crumb-cur">#{{ $order->order_number }}</span>
+        </nav>
+
+        <div class="row g-4">
+            @include('customer._sidebar')
+
+            <div class="col-lg-9">
+                <div class="utsav-acc-card mb-4">
+                    <div class="utsav-acc-card-head">
+                        <div>
+                            <h6><i class="bi bi-receipt" style="color:#8B5E12;"></i> Order #{{ $order->order_number }}</h6>
+                            <div style="font-size:0.78rem;color:#7A6348;margin-top:2px;">Placed on {{ $order->created_at->format('d M Y, h:i A') }}</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            @if($order->payment_status !== 'paid' && $order->payment_method === 'razorpay' && $order->status !== 'cancelled')
+                                <a href="{{ route('checkout.retry', $order->order_number) }}" class="utsav-acc-btn" style="padding:7px 14px;font-size:0.78rem;">
+                                    <i class="bi bi-credit-card"></i> Complete Payment
+                                </a>
+                            @elseif($order->payment_status === 'paid')
+                                <a href="{{ route('account.orders.invoice', $order) }}" class="utsav-acc-btn" style="padding:7px 14px;font-size:0.78rem;">
+                                    <i class="bi bi-download"></i> Download Invoice
+                                </a>
+                            @endif
+                            <a href="{{ route('account.orders') }}" class="utsav-acc-btn-outline">
+                                <i class="bi bi-arrow-left"></i> Back
+                            </a>
+                        </div>
                     </div>
-                    <div class="fw-700" style="color:var(--kkt-primary);">₹{{ number_format($item->total, 2) }}</div>
                 </div>
-                @endforeach
-                <div class="d-flex flex-column align-items-end gap-1 mt-2" style="font-size:.88rem;">
-                    <div class="d-flex justify-content-between" style="width:240px;"><span class="text-muted">Subtotal</span><span>₹{{ number_format($order->subtotal, 2) }}</span></div>
-                    @if($order->discount_amount > 0)<div class="d-flex justify-content-between" style="width:240px;"><span class="text-muted">Discount</span><span class="text-success">-₹{{ number_format($order->discount_amount, 2) }}</span></div>@endif
-                    <div class="d-flex justify-content-between" style="width:240px;"><span class="text-muted">Shipping</span><span>₹{{ number_format($order->shipping_charge, 2) }}</span></div>
-                    <div class="d-flex justify-content-between fw-700 pt-2 border-top" style="width:240px;font-size:1rem;"><span>Total</span><span style="color:var(--kkt-primary);">₹{{ number_format($order->total, 2) }}</span></div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="utsav-acc-card">
+                            <div class="utsav-acc-card-head">
+                                <h6><i class="bi bi-gem" style="color:#8B5E12;"></i> Ordered Items ({{ $order->items->sum('quantity') }})</h6>
+                            </div>
+                            <div class="p-4">
+                                @foreach($order->items as $item)
+                                <div class="d-flex gap-3 align-items-center mb-3 pb-3" style="border-bottom:1px dashed #EFE5D5;">
+                                    <img src="{{ $item->image_url }}" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:11px;border:1px solid #E5D7C1;">
+                                    <div class="flex-grow-1">
+                                        <a href="{{ route('product.show', $item->product?->slug ?? '#') }}" class="text-decoration-none" style="font-size:0.93rem;font-weight:800;color:#241406;">{{ $item->product_name }}</a>
+                                        @if($item->variant_label)<div style="font-size:0.78rem;font-weight:600;color:#6E5338;margin-top:2px;">{{ $item->variant_label }}</div>@endif
+                                        <div style="font-size:0.8rem;font-weight:600;color:#4A3520;margin-top:3px;">Qty: {{ $item->quantity }} &times; ₹&#8201;{{ $fmtPrice($item->total / max(1, $item->quantity)) }}</div>
+                                    </div>
+                                    <div style="font-weight:800;color:#241406;font-size:1.02rem;white-space:nowrap;">₹&#8201;{{ $fmtPrice($item->total) }}</div>
+                                </div>
+                                @endforeach
+
+                                <div class="ms-auto mt-3" style="max-width:300px;background:#FFFCF7;border:1px solid #EFE4D2;border-radius:12px;padding:14px 16px;font-size:0.89rem;">
+                                    <div class="d-flex justify-content-between py-1" style="color:#2B180A;font-weight:600;">
+                                        <span>Subtotal</span>
+                                        <strong style="color:#241406;">₹&#8201;{{ $fmtPrice($order->subtotal) }}</strong>
+                                    </div>
+                                    @if($order->discount_amount > 0)
+                                    <div class="d-flex justify-content-between py-1" style="color:#146C43;font-weight:600;">
+                                        <span>Discount</span>
+                                        <strong>-₹&#8201;{{ $fmtPrice($order->discount_amount) }}</strong>
+                                    </div>
+                                    @endif
+                                    <div class="d-flex justify-content-between py-1" style="color:#2B180A;font-weight:600;">
+                                        <span>Shipping</span>
+                                        <strong style="color:#146C43;">{{ $order->shipping_charge > 0 ? '₹ ' . $fmtPrice($order->shipping_charge) : 'Free' }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top:1.5px solid #E5D7C1;font-size:1.05rem;">
+                                        <strong style="color:#241406;">{{ $order->payment_status === 'paid' ? 'Total Paid' : 'Order Total' }}</strong>
+                                        <strong style="color:#8B5E12;">₹&#8201;{{ $fmtPrice($order->total) }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="utsav-acc-card mb-3">
+                            <div class="utsav-acc-card-head">
+                                <h6><i class="bi bi-geo-alt" style="color:#8B5E12;"></i> Shipping Address</h6>
+                            </div>
+                            <div class="p-4" style="font-size:0.87rem;line-height:1.75;color:#2B180A;font-weight:500;">
+                                <strong style="color:#241406;font-size:0.94rem;font-weight:800;">{{ $order->shipping_name }}</strong><br>
+                                {{ $order->shipping_address_line1 }}<br>
+                                @if($order->shipping_address_line2){{ $order->shipping_address_line2 }}<br>@endif
+                                {{ $order->shipping_city }}, {{ $order->shipping_state }} {{ $order->shipping_pincode }}<br>
+                                <span style="color:#4A3520;font-weight:700;display:inline-block;margin-top:4px;"><i class="bi bi-telephone me-1"></i>{{ $order->shipping_phone }}</span>
+                            </div>
+                        </div>
+
+                        <div class="utsav-acc-card">
+                            <div class="utsav-acc-card-head">
+                                <h6><i class="bi bi-shield-check" style="color:#8B5E12;"></i> Order Status</h6>
+                            </div>
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span style="font-size:0.84rem;color:#2B180A;font-weight:700;">Fulfillment</span>
+                                    {!! $order->status_badge !!}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span style="font-size:0.84rem;color:#2B180A;font-weight:700;">Payment</span>
+                                    @php
+                                        $payStyle = $order->payment_status === 'paid'
+                                            ? 'background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;'
+                                            : 'background:#FFE4E6;color:#9F1239;border:1px solid #FECDD3;';
+                                        $payLabel = $order->payment_status === 'pending' ? 'Unpaid' : ucfirst($order->payment_status);
+                                    @endphp
+                                    <span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:0.72rem;font-weight:700;line-height:1.1;{{ $payStyle }}">{{ $payLabel }}</span>
+                                </div>
+                                @if($order->payment_status === 'paid')
+                                    <div class="mt-3 pt-3" style="border-top:1px dashed #EFE5D5;">
+                                        <a href="{{ route('account.orders.invoice', $order) }}" class="utsav-acc-btn-outline w-100 justify-content-center">
+                                            <i class="bi bi-download"></i> Download Tax Invoice
+                                        </a>
+                                    </div>
+                                @elseif($order->payment_method === 'razorpay' && $order->status !== 'cancelled')
+                                    <div class="mt-3 pt-3" style="border-top:1px dashed #EFE5D5;">
+                                        <a href="{{ route('checkout.retry', $order->order_number) }}" class="utsav-acc-btn w-100">
+                                            <i class="bi bi-lock-fill"></i> Pay ₹&#8201;{{ $fmtPrice($order->total) }} Now
+                                        </a>
+                                    </div>
+                                @endif
+                                @if($order->tracking_number)
+                                <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top:1px dashed #EFE5D5;">
+                                    <span style="font-size:0.82rem;color:#7A6348;font-weight:600;">Tracking</span>
+                                    <span style="font-size:0.82rem;font-weight:800;color:#241406;">{{ $order->tracking_number }}</span>
+                                </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="bg-white rounded-4 border p-4 mb-3">
-                <h6 class="fw-700 mb-3">Shipping Address</h6>
-                <div style="font-size:.87rem;line-height:1.8;color:#555;">
-                    <strong>{{ $order->shipping_name }}</strong><br>
-                    {{ $order->shipping_address_line1 }}<br>
-                    @if($order->shipping_address_line2){{ $order->shipping_address_line2 }}<br>@endif
-                    {{ $order->shipping_city }}, {{ $order->shipping_state }} {{ $order->shipping_pincode }}<br>
-                    📞 {{ $order->shipping_phone }}
-                </div>
-            </div>
-            <div class="bg-white rounded-4 border p-4">
-                <h6 class="fw-700 mb-3">Order Status</h6>
-                <div class="d-flex justify-content-between mb-2"><span class="text-muted" style="font-size:.84rem;">Status</span>{!! $order->status_badge !!}</div>
-                <div class="d-flex justify-content-between mb-2"><span class="text-muted" style="font-size:.84rem;">Payment</span><span class="badge {{ $order->payment_status === 'paid' ? 'bg-success' : 'bg-warning text-dark' }}">{{ ucfirst($order->payment_status) }}</span></div>
-                @if($order->tracking_number)<div class="d-flex justify-content-between"><span class="text-muted" style="font-size:.84rem;">Tracking</span><span style="font-size:.84rem;font-weight:600;">{{ $order->tracking_number }}</span></div>@endif
             </div>
         </div>
     </div>
-</div>
 </div>
 @endsection
